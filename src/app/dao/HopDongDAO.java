@@ -13,15 +13,15 @@ import java.util.List;
 
 public class HopDongDAO {
 
-    private HopDong docDong(ResultSet dongDuLieu) throws SQLException {
+    private HopDong docDong(ResultSet rs) throws SQLException {
         HopDong hopDong = new HopDong();
-        hopDong.setTenPhong(dongDuLieu.getInt("TenPhong"));
-        hopDong.setCCCD(dongDuLieu.getString("CCCD"));
-        hopDong.setNgayBatDau(dongDuLieu.getDate("NgayBatDau").toLocalDate());
-        hopDong.setNgayKetThuc(dongDuLieu.getDate("NgayKetThuc").toLocalDate());
-        hopDong.setTienDatCoc(dongDuLieu.getBigDecimal("TienDatCoc"));
-        hopDong.setGiaThue(dongDuLieu.getBigDecimal("GiaThue"));
-        hopDong.setTrangThai(dongDuLieu.getString("TrangThai"));
+        hopDong.setTenPhong(rs.getInt("TenPhong"));
+        hopDong.setCCCD(rs.getString("CCCD"));
+        hopDong.setNgayBatDau(rs.getDate("NgayBatDau").toLocalDate());
+        hopDong.setNgayKetThuc(rs.getDate("NgayKetThuc").toLocalDate());
+        hopDong.setTienDatCoc(rs.getBigDecimal("TienDatCoc"));
+        hopDong.setGiaThue(rs.getBigDecimal("GiaThue"));
+        hopDong.setTrangThai(rs.getString("TrangThai"));
         return hopDong;
     }
 
@@ -31,23 +31,23 @@ public class HopDongDAO {
                 + " OR TrangThai LIKE ? ORDER BY NgayBatDau DESC";
         List<HopDong> danhSachHopDong = new ArrayList<>();
 
-        try (Connection ketNoi = DBConnect.getConnection();
-             Statement lenhCapNhat = ketNoi.createStatement()) {
+        try (Connection conn = DBConnect.getConnection();
+             Statement stmt = conn.createStatement()) {
             String capNhatTrangThai = "UPDATE HopDong"
                     + " SET TrangThai='Hết hiệu lực'"
                     + " WHERE TrangThai='Có hiệu lực'"
                     + " AND NgayKetThuc<CURRENT_DATE";
-            lenhCapNhat.executeUpdate(capNhatTrangThai);
+            stmt.executeUpdate(capNhatTrangThai);
 
-            try (PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 String tuKhoaTim = "%" + tuKhoa + "%";
-                lenhSQL.setString(1, tuKhoaTim);
-                lenhSQL.setString(2, tuKhoaTim);
-                lenhSQL.setString(3, tuKhoaTim);
+                ps.setString(1, tuKhoaTim);
+                ps.setString(2, tuKhoaTim);
+                ps.setString(3, tuKhoaTim);
 
-                try (ResultSet dongDuLieu = lenhSQL.executeQuery()) {
-                    while (dongDuLieu.next()) {
-                        danhSachHopDong.add(docDong(dongDuLieu));
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        danhSachHopDong.add(docDong(rs));
                     }
                 }
             }
@@ -62,10 +62,10 @@ public class HopDongDAO {
     public boolean them(HopDong hopDong) throws SQLException {
         kiemTraChong(hopDong, false, 0, null, null);
         String sql = "INSERT INTO HopDong VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            ghiDuLieu(lenhSQL, hopDong);
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ghiDuLieu(ps, hopDong);
+            return ps.executeUpdate() > 0;
         }
     }
 
@@ -75,25 +75,25 @@ public class HopDongDAO {
         String sql = "UPDATE HopDong SET TenPhong=?, CCCD=?, NgayBatDau=?,"
                 + " NgayKetThuc=?, TienDatCoc=?, GiaThue=?, TrangThai=?"
                 + " WHERE TenPhong=? AND CCCD=? AND NgayBatDau=?";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            ghiDuLieu(lenhSQL, hopDong);
-            lenhSQL.setInt(8, phongCu);
-            lenhSQL.setString(9, cccdCu);
-            lenhSQL.setDate(10, java.sql.Date.valueOf(batDauCu));
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ghiDuLieu(ps, hopDong);
+            ps.setInt(8, phongCu);
+            ps.setString(9, cccdCu);
+            ps.setDate(10, java.sql.Date.valueOf(batDauCu));
+            return ps.executeUpdate() > 0;
         }
     }
 
-    private void ghiDuLieu(PreparedStatement lenhSQL, HopDong hopDong)
+    private void ghiDuLieu(PreparedStatement ps, HopDong hopDong)
             throws SQLException {
-        lenhSQL.setInt(1, hopDong.getTenPhong());
-        lenhSQL.setString(2, hopDong.getCCCD());
-        lenhSQL.setDate(3, java.sql.Date.valueOf(hopDong.getNgayBatDau()));
-        lenhSQL.setDate(4, java.sql.Date.valueOf(hopDong.getNgayKetThuc()));
-        lenhSQL.setBigDecimal(5, hopDong.getTienDatCoc());
-        lenhSQL.setBigDecimal(6, hopDong.getGiaThue());
-        lenhSQL.setString(7, hopDong.getTrangThai());
+        ps.setInt(1, hopDong.getTenPhong());
+        ps.setString(2, hopDong.getCCCD());
+        ps.setDate(3, java.sql.Date.valueOf(hopDong.getNgayBatDau()));
+        ps.setDate(4, java.sql.Date.valueOf(hopDong.getNgayKetThuc()));
+        ps.setBigDecimal(5, hopDong.getTienDatCoc());
+        ps.setBigDecimal(6, hopDong.getGiaThue());
+        ps.setString(7, hopDong.getTrangThai());
     }
 
     private void kiemTraChong(HopDong hopDong, boolean dangSua, int phongCu,
@@ -105,21 +105,21 @@ public class HopDongDAO {
             sql += " AND NOT (TenPhong=? AND CCCD=? AND NgayBatDau=?)";
         }
 
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            lenhSQL.setInt(1, hopDong.getTenPhong());
-            lenhSQL.setString(2, hopDong.getCCCD());
-            lenhSQL.setDate(3, java.sql.Date.valueOf(hopDong.getNgayKetThuc()));
-            lenhSQL.setDate(4, java.sql.Date.valueOf(hopDong.getNgayBatDau()));
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, hopDong.getTenPhong());
+            ps.setString(2, hopDong.getCCCD());
+            ps.setDate(3, java.sql.Date.valueOf(hopDong.getNgayKetThuc()));
+            ps.setDate(4, java.sql.Date.valueOf(hopDong.getNgayBatDau()));
             if (dangSua) {
-                lenhSQL.setInt(5, phongCu);
-                lenhSQL.setString(6, cccdCu);
-                lenhSQL.setDate(7, java.sql.Date.valueOf(batDauCu));
+                ps.setInt(5, phongCu);
+                ps.setString(6, cccdCu);
+                ps.setDate(7, java.sql.Date.valueOf(batDauCu));
             }
 
-            try (ResultSet dongDuLieu = lenhSQL.executeQuery()) {
-                dongDuLieu.next();
-                if (dongDuLieu.getInt(1) > 0) {
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                if (rs.getInt(1) > 0) {
                     throw new SQLException(
                             "Người thuê đã có hợp đồng chồng thời gian trong phòng này.");
                 }
@@ -131,12 +131,12 @@ public class HopDongDAO {
             throws SQLException {
         String sql = "DELETE FROM HopDong"
                 + " WHERE TenPhong=? AND CCCD=? AND NgayBatDau=?";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            lenhSQL.setInt(1, soPhong);
-            lenhSQL.setString(2, cccd);
-            lenhSQL.setDate(3, java.sql.Date.valueOf(ngayBatDau));
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, soPhong);
+            ps.setString(2, cccd);
+            ps.setDate(3, java.sql.Date.valueOf(ngayBatDau));
+            return ps.executeUpdate() > 0;
         }
     }
 }

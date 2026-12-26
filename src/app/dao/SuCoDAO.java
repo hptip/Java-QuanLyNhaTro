@@ -11,14 +11,14 @@ import java.util.List;
 
 public class SuCoDAO {
 
-    private SuCo docDong(ResultSet dongDuLieu) throws SQLException {
+    private SuCo docDong(ResultSet rs) throws SQLException {
         SuCo suCo = new SuCo();
-        suCo.setMaSuCo(dongDuLieu.getInt("MaSuCo"));
-        suCo.setTenPhong(dongDuLieu.getInt("TenPhong"));
-        suCo.setLoaiSuCo(dongDuLieu.getString("LoaiSuCo"));
-        suCo.setNgayGhiNhan(dongDuLieu.getDate("NgayGhiNhan").toLocalDate());
-        suCo.setTrangThai(dongDuLieu.getString("TrangThai"));
-        suCo.setMoTa(dongDuLieu.getString("MoTa"));
+        suCo.setMaSuCo(rs.getInt("MaSuCo"));
+        suCo.setTenPhong(rs.getInt("TenPhong"));
+        suCo.setLoaiSuCo(rs.getString("LoaiSuCo"));
+        suCo.setNgayGhiNhan(rs.getDate("NgayGhiNhan").toLocalDate());
+        suCo.setTrangThai(rs.getString("TrangThai"));
+        suCo.setMoTa(rs.getString("MoTa"));
         return suCo;
     }
 
@@ -29,16 +29,16 @@ public class SuCoDAO {
                 + " ORDER BY NgayGhiNhan DESC";
         List<SuCo> danhSachSuCo = new ArrayList<>();
 
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             String tuKhoaTim = "%" + tuKhoa + "%";
-            lenhSQL.setString(1, tuKhoaTim);
-            lenhSQL.setString(2, tuKhoaTim);
-            lenhSQL.setString(3, tuKhoaTim);
+            ps.setString(1, tuKhoaTim);
+            ps.setString(2, tuKhoaTim);
+            ps.setString(3, tuKhoaTim);
 
-            try (ResultSet dongDuLieu = lenhSQL.executeQuery()) {
-                while (dongDuLieu.next()) {
-                    danhSachSuCo.add(docDong(dongDuLieu));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    danhSachSuCo.add(docDong(rs));
                 }
             }
         }
@@ -53,39 +53,39 @@ public class SuCoDAO {
         String sql = "INSERT INTO SuCo"
                 + " (TenPhong, LoaiSuCo, NgayGhiNhan, TrangThai, MoTa)"
                 + " VALUES (?, ?, ?, ?, ?)";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            ghiDuLieu(lenhSQL, suCo);
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ghiDuLieu(ps, suCo);
+            return ps.executeUpdate() > 0;
         }
     }
 
     public boolean sua(SuCo suCo) throws SQLException {
         String sql = "UPDATE SuCo SET TenPhong=?, LoaiSuCo=?, NgayGhiNhan=?,"
                 + " TrangThai=?, MoTa=? WHERE MaSuCo=?";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            ghiDuLieu(lenhSQL, suCo);
-            lenhSQL.setInt(6, suCo.getMaSuCo());
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ghiDuLieu(ps, suCo);
+            ps.setInt(6, suCo.getMaSuCo());
+            return ps.executeUpdate() > 0;
         }
     }
 
-    private void ghiDuLieu(PreparedStatement lenhSQL, SuCo suCo)
+    private void ghiDuLieu(PreparedStatement ps, SuCo suCo)
             throws SQLException {
-        lenhSQL.setInt(1, suCo.getTenPhong());
-        lenhSQL.setString(2, suCo.getLoaiSuCo());
-        lenhSQL.setDate(3, java.sql.Date.valueOf(suCo.getNgayGhiNhan()));
-        lenhSQL.setString(4, suCo.getTrangThai());
-        lenhSQL.setString(5, suCo.getMoTa());
+        ps.setInt(1, suCo.getTenPhong());
+        ps.setString(2, suCo.getLoaiSuCo());
+        ps.setDate(3, java.sql.Date.valueOf(suCo.getNgayGhiNhan()));
+        ps.setString(4, suCo.getTrangThai());
+        ps.setString(5, suCo.getMoTa());
     }
 
     public boolean xoa(int maSuCo) throws SQLException {
         String sql = "DELETE FROM SuCo WHERE MaSuCo=?";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            lenhSQL.setInt(1, maSuCo);
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, maSuCo);
+            return ps.executeUpdate() > 0;
         }
     }
 }

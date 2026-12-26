@@ -30,6 +30,7 @@ public class PhongForm extends JPanel {
 
     public PhongForm() {
         initComponents();
+        spnSoPhong.setModel(new SpinnerNumberModel(101, 1, 9999, 1));
         spnGiaThue.setModel(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 100_000.0));
         spnDienTich.setModel(new SpinnerNumberModel(0.1, 0.1, 1_000.0, 0.5));
         modelBang = taoBang("Số phòng", "Giá thuê", "Diện tích (m²)", "Trạng thái");
@@ -49,6 +50,9 @@ public class PhongForm extends JPanel {
         });
         btnTim.addActionListener(suKien -> napBang());
         txtTimKiem.addActionListener(suKien -> napBang());
+        if (java.beans.Beans.isDesignTime()) {
+            return;
+        }
         napBang();
     }
 
@@ -60,7 +64,7 @@ public class PhongForm extends JPanel {
         lblGiaThue = new JLabel("Giá thuê (đ):");
         lblDienTich = new JLabel("Diện tích (m²):");
         lblTrangThai = new JLabel("Trạng thái:");
-        txtSoPhong = new JTextField();
+        spnSoPhong = new JSpinner();
         spnGiaThue = new JSpinner();
         spnDienTich = new JSpinner();
         txtTimKiem = new JTextField(14);
@@ -74,32 +78,32 @@ public class PhongForm extends JPanel {
         scrPhong = new JScrollPane(tblPhong);
 
         pnlThongTin.setBorder(BorderFactory.createTitledBorder("Thông tin phòng"));
-        pnlThongTin.setPreferredSize(new Dimension(850, 235));
-        lblSoPhong.setBounds(24, 30, 135, 32);
-        txtSoPhong.setBounds(169, 30, 420, 32);
+        pnlThongTin.setPreferredSize(new Dimension(850, 150));
+        lblSoPhong.setBounds(20, 28, 90, 30);
+        spnSoPhong.setBounds(112, 28, 260, 30);
         pnlThongTin.add(lblSoPhong);
-        pnlThongTin.add(txtSoPhong);
-        lblGiaThue.setBounds(24, 72, 135, 32);
-        spnGiaThue.setBounds(169, 72, 420, 32);
+        pnlThongTin.add(spnSoPhong);
+        lblGiaThue.setBounds(405, 28, 95, 30);
+        spnGiaThue.setBounds(500, 28, 260, 30);
         pnlThongTin.add(lblGiaThue);
         pnlThongTin.add(spnGiaThue);
-        lblDienTich.setBounds(24, 114, 135, 32);
-        spnDienTich.setBounds(169, 114, 420, 32);
+        lblDienTich.setBounds(20, 66, 90, 30);
+        spnDienTich.setBounds(112, 66, 260, 30);
         pnlThongTin.add(lblDienTich);
         pnlThongTin.add(spnDienTich);
-        lblTrangThai.setBounds(24, 156, 135, 32);
-        cboTrangThai.setBounds(169, 156, 420, 32);
+        lblTrangThai.setBounds(405, 66, 95, 30);
+        cboTrangThai.setBounds(500, 66, 260, 30);
         pnlThongTin.add(lblTrangThai);
         pnlThongTin.add(cboTrangThai);
 
-        btnThem.setBounds(24, 198, 88, 28);
-        btnSua.setBounds(120, 198, 88, 28);
-        btnXoa.setBounds(216, 198, 88, 28);
-        btnLamMoi.setBounds(312, 198, 100, 28);
+        btnThem.setBounds(20, 105, 82, 28);
+        btnSua.setBounds(108, 105, 82, 28);
+        btnXoa.setBounds(196, 105, 82, 28);
+        btnLamMoi.setBounds(284, 105, 92, 28);
         lblTimKiem = new JLabel("Tìm số phòng:");
-        lblTimKiem.setBounds(455, 198, 95, 28);
-        txtTimKiem.setBounds(553, 198, 180, 28);
-        btnTim.setBounds(740, 198, 70, 28);
+        lblTimKiem.setBounds(405, 105, 85, 28);
+        txtTimKiem.setBounds(492, 105, 210, 28);
+        btnTim.setBounds(710, 105, 60, 28);
         pnlThongTin.add(btnThem);
         pnlThongTin.add(btnSua);
         pnlThongTin.add(btnXoa);
@@ -135,7 +139,7 @@ public class PhongForm extends JPanel {
             return;
         }
         Phong phong = danhSachPhong.get(viTriDong);
-        txtSoPhong.setText(String.valueOf(phong.getTenPhong()));
+        spnSoPhong.setValue(phong.getTenPhong());
         spnGiaThue.setValue(phong.getGiaThue().doubleValue());
         spnDienTich.setValue(phong.getDienTich().doubleValue());
         cboTrangThai.setSelectedItem(phong.getTrangThai());
@@ -143,7 +147,7 @@ public class PhongForm extends JPanel {
 
     private void luuDuLieu(boolean dangSua) {
         try {
-            Phong phong = new Phong(Integer.parseInt(txtSoPhong.getText().trim()),
+            Phong phong = new Phong(((Number) spnSoPhong.getValue()).intValue(),
                     BigDecimal.valueOf(((Number) spnGiaThue.getValue()).doubleValue()),
                     BigDecimal.valueOf(((Number) spnDienTich.getValue()).doubleValue()),
                     (String) cboTrangThai.getSelectedItem());
@@ -180,7 +184,7 @@ public class PhongForm extends JPanel {
 
     private void lamMoiForm() {
         tblPhong.clearSelection();
-        txtSoPhong.setText("");
+        spnSoPhong.setValue(101);
         spnGiaThue.setValue(0.0);
         spnDienTich.setValue(0.1);
         cboTrangThai.setSelectedIndex(0);
@@ -188,7 +192,7 @@ public class PhongForm extends JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private JPanel pnlThongTin;
-    private JTextField txtSoPhong;
+    private JSpinner spnSoPhong;
     private JSpinner spnGiaThue;
     private JSpinner spnDienTich;
     private JTextField txtTimKiem;

@@ -14,6 +14,7 @@ public class HoaDonForm extends JPanel {
     private java.util.List<HoaDon> danhSachHoaDon=new ArrayList<>();
     private LocalDate kyGhiBanDau;
     private int soPhongBanDau;
+    private DefaultTableModel modelBang;
 
 
     public HoaDonForm() {
@@ -37,6 +38,9 @@ public class HoaDonForm extends JPanel {
         });
         btnTim.addActionListener(suKien->napBang());
         txtTimKiem.addActionListener(suKien->napBang());
+        if (java.beans.Beans.isDesignTime()) {
+            return;
+        }
         napDanhSachPhong();
         napBang();
     }
@@ -44,59 +48,120 @@ public class HoaDonForm extends JPanel {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        pnlThongTin=new JPanel(null);
-        lblThang=new JLabel("Tháng:"); lblNam=new JLabel("Năm:"); lblPhong=new JLabel("Phòng:");
-        lblTienPhong=new JLabel("Tiền phòng (đ):"); lblTienDien=new JLabel("Tiền điện (đ):");
-        lblTienNuoc=new JLabel("Tiền nước (đ):"); lblTienDichVu=new JLabel("Tiền dịch vụ (đ):");
-        lblTrangThai=new JLabel("Trạng thái:"); lblTimKiem=new JLabel("Tìm kỳ/phòng:");
-        cboThang=new JComboBox<>(); cboNam=new JComboBox<>(); cboPhong=new JComboBox<>();
-        spnTienPhong=new JSpinner();
-        spnTienDien=new JSpinner();
-        spnTienNuoc=new JSpinner();
-        spnTienDichVu=new JSpinner();
-        txtTimKiem=new JTextField(12);
-        cboTrangThai=new JComboBox<>(new String[] {"Chưa thanh toán","Đã thanh toán"});
-        btnThem=new JButton("Thêm"); btnSua=new JButton("Sửa"); btnXoa=new JButton("Xóa");
-        btnLamMoi=new JButton("Tải lại"); btnTim=new JButton("Tìm");
-        tblHoaDon=new JTable(); scrHoaDon=new JScrollPane(tblHoaDon);
-        pnlThongTin.setBorder(BorderFactory.createTitledBorder("Thông tin hóa đơn"));
-        pnlThongTin.setPreferredSize(new Dimension(850,397));
-        lblThang.setBounds(24, 24, 145, 30);
-        cboThang.setBounds(179, 24, 420, 30);
+
+        pnlThongTin = new javax.swing.JPanel();
+        lblThang = new javax.swing.JLabel();
+        cboThang = new javax.swing.JComboBox();
+        lblNam = new javax.swing.JLabel();
+        cboNam = new javax.swing.JComboBox();
+        lblPhong = new javax.swing.JLabel();
+        cboPhong = new javax.swing.JComboBox();
+        lblTienPhong = new javax.swing.JLabel();
+        spnTienPhong = new javax.swing.JSpinner();
+        lblTienDien = new javax.swing.JLabel();
+        spnTienDien = new javax.swing.JSpinner();
+        lblTienNuoc = new javax.swing.JLabel();
+        spnTienNuoc = new javax.swing.JSpinner();
+        lblTienDichVu = new javax.swing.JLabel();
+        spnTienDichVu = new javax.swing.JSpinner();
+        lblTrangThai = new javax.swing.JLabel();
+        cboTrangThai = new javax.swing.JComboBox(new String[] {"Chưa thanh toán", "Đã thanh toán"});
+        btnThem = new javax.swing.JButton();
+        btnSua = new javax.swing.JButton();
+        btnXoa = new javax.swing.JButton();
+        btnLamMoi = new javax.swing.JButton();
+        lblTimKiem = new javax.swing.JLabel();
+        txtTimKiem = new javax.swing.JTextField();
+        btnTim = new javax.swing.JButton();
+        scrHoaDon = new javax.swing.JScrollPane();
+        tblHoaDon = new javax.swing.JTable();
+
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setLayout(new java.awt.BorderLayout(8, 8));
+
+        pnlThongTin.setPreferredSize(new java.awt.Dimension(850, 215));
+        pnlThongTin.setLayout(null);
+
+        lblThang.setText("Tháng:");
         pnlThongTin.add(lblThang);
-        pnlThongTin.add(cboThang); lblNam.setBounds(24, 64, 145, 30);
-        cboNam.setBounds(179, 64, 420, 30);
+        lblThang.setBounds(20, 25, 90, 30);
+        pnlThongTin.add(cboThang);
+        cboThang.setBounds(112, 25, 260, 30);
+
+        lblNam.setText("Năm:");
         pnlThongTin.add(lblNam);
+        lblNam.setBounds(405, 25, 90, 30);
         pnlThongTin.add(cboNam);
-        lblPhong.setBounds(24, 104, 145, 30);
-        cboPhong.setBounds(179, 104, 420, 30);
+        cboNam.setBounds(500, 25, 260, 30);
+
+        lblPhong.setText("Phòng:");
         pnlThongTin.add(lblPhong);
-        pnlThongTin.add(cboPhong); lblTienPhong.setBounds(24, 144, 145, 30);
-        spnTienPhong.setBounds(179, 144, 420, 30);
+        lblPhong.setBounds(20, 62, 90, 30);
+        pnlThongTin.add(cboPhong);
+        cboPhong.setBounds(112, 62, 260, 30);
+
+        lblTienPhong.setText("Tiền phòng (đ):");
         pnlThongTin.add(lblTienPhong);
+        lblTienPhong.setBounds(405, 62, 90, 30);
         pnlThongTin.add(spnTienPhong);
-        lblTienDien.setBounds(24, 184, 145, 30);
-        spnTienDien.setBounds(179, 184, 420, 30);
+        spnTienPhong.setBounds(500, 62, 260, 30);
+
+        lblTienDien.setText("Tiền điện (đ):");
         pnlThongTin.add(lblTienDien);
-        pnlThongTin.add(spnTienDien); lblTienNuoc.setBounds(24, 224, 145, 30);
-        spnTienNuoc.setBounds(179, 224, 420, 30);
+        lblTienDien.setBounds(20, 99, 90, 30);
+        pnlThongTin.add(spnTienDien);
+        spnTienDien.setBounds(112, 99, 260, 30);
+
+        lblTienNuoc.setText("Tiền nước (đ):");
         pnlThongTin.add(lblTienNuoc);
+        lblTienNuoc.setBounds(405, 99, 90, 30);
         pnlThongTin.add(spnTienNuoc);
-        lblTienDichVu.setBounds(24, 264, 145, 30);
-        spnTienDichVu.setBounds(179, 264, 420, 30);
+        spnTienNuoc.setBounds(500, 99, 260, 30);
+
+        lblTienDichVu.setText("Tiền dịch vụ (đ):");
         pnlThongTin.add(lblTienDichVu);
-        pnlThongTin.add(spnTienDichVu); lblTrangThai.setBounds(24, 304, 145, 30);
-        cboTrangThai.setBounds(179, 304, 420, 30);
+        lblTienDichVu.setBounds(20, 136, 90, 30);
+        pnlThongTin.add(spnTienDichVu);
+        spnTienDichVu.setBounds(112, 136, 260, 30);
+
+        lblTrangThai.setText("Trạng thái:");
         pnlThongTin.add(lblTrangThai);
+        lblTrangThai.setBounds(405, 136, 90, 30);
         pnlThongTin.add(cboTrangThai);
-        btnThem.setBounds(24,350,88,28); btnSua.setBounds(120,350,88,28);
-        btnXoa.setBounds(216,350,88,28); btnLamMoi.setBounds(312,350,100,28);
-        lblTimKiem.setBounds(455,350,95,28); txtTimKiem.setBounds(553,350,180,28); btnTim.setBounds(740,350,70,28);
-        pnlThongTin.add(btnThem); pnlThongTin.add(btnSua); pnlThongTin.add(btnXoa);
-        pnlThongTin.add(btnLamMoi); pnlThongTin.add(lblTimKiem); pnlThongTin.add(txtTimKiem); pnlThongTin.add(btnTim);
-        setLayout(new BorderLayout(8,8)); setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
-        add(pnlThongTin,BorderLayout.NORTH); add(scrHoaDon,BorderLayout.CENTER);
-    }//GEN-END:initComponents
+        cboTrangThai.setBounds(500, 136, 260, 30);
+
+        btnThem.setText("Thêm");
+        pnlThongTin.add(btnThem);
+        btnThem.setBounds(20, 174, 82, 28);
+
+        btnSua.setText("Sửa");
+        pnlThongTin.add(btnSua);
+        btnSua.setBounds(108, 174, 82, 28);
+
+        btnXoa.setText("Xóa");
+        pnlThongTin.add(btnXoa);
+        btnXoa.setBounds(196, 174, 82, 28);
+
+        btnLamMoi.setText("Tải lại");
+        pnlThongTin.add(btnLamMoi);
+        btnLamMoi.setBounds(284, 174, 92, 28);
+
+        lblTimKiem.setText("Tìm kỳ/phòng:");
+        pnlThongTin.add(lblTimKiem);
+        lblTimKiem.setBounds(405, 174, 95, 28);
+        pnlThongTin.add(txtTimKiem);
+        txtTimKiem.setBounds(502, 174, 200, 28);
+
+        btnTim.setText("Tìm");
+        pnlThongTin.add(btnTim);
+        btnTim.setBounds(710, 174, 60, 28);
+
+        add(pnlThongTin, java.awt.BorderLayout.NORTH);
+
+        scrHoaDon.setViewportView(tblHoaDon);
+
+        add(scrHoaDon, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
 
     private BigDecimal tienTu(JSpinner oTien) {
         return BigDecimal.valueOf(((Number)oTien.getValue()).doubleValue());
@@ -134,7 +199,7 @@ public class HoaDonForm extends JPanel {
         soPhongBanDau=hoaDonDuocChon.getTenPhong();
         cboThang.setSelectedItem(kyGhiBanDau.getMonthValue());
         cboNam.setSelectedItem(kyGhiBanDau.getYear());
-        for(int i=0;i<cboPhong.getItemCount();i++)if(cboPhong.getItemAt(i).getTenPhong()==soPhongBanDau)cboPhong.setSelectedIndex(i);
+        for(int i=0;i<cboPhong.getItemCount();i++)if(((Phong)cboPhong.getItemAt(i)).getTenPhong()==soPhongBanDau)cboPhong.setSelectedIndex(i);
         spnTienPhong.setValue(hoaDonDuocChon.getTienPhong().doubleValue());
         spnTienDien.setValue(hoaDonDuocChon.getTienDien().doubleValue());
         spnTienNuoc.setValue(hoaDonDuocChon.getTienNuoc().doubleValue());
@@ -192,18 +257,32 @@ public class HoaDonForm extends JPanel {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private JComboBox<Phong> cboPhong;
-    private JComboBox<Integer> cboThang, cboNam;
-    private JSpinner spnTienPhong, spnTienDien, spnTienNuoc, spnTienDichVu;
-    private JTextField txtTimKiem;
-    private JComboBox<String> cboTrangThai;
-    private DefaultTableModel modelBang;
-    private JTable tblHoaDon;
-    private JPanel pnlThongTin;
-    private JLabel lblThang, lblNam, lblPhong, lblTienPhong, lblTienDien, lblTienNuoc;
-    private JLabel lblTienDichVu, lblTrangThai, lblTimKiem;
-    private JButton btnThem, btnSua, btnXoa, btnLamMoi, btnTim;
-    private JScrollPane scrHoaDon;
+    private javax.swing.JButton btnLamMoi;
+    private javax.swing.JButton btnSua;
+    private javax.swing.JButton btnThem;
+    private javax.swing.JButton btnTim;
+    private javax.swing.JButton btnXoa;
+    private javax.swing.JComboBox cboNam;
+    private javax.swing.JComboBox cboPhong;
+    private javax.swing.JComboBox cboThang;
+    private javax.swing.JComboBox cboTrangThai;
+    private javax.swing.JLabel lblNam;
+    private javax.swing.JLabel lblPhong;
+    private javax.swing.JLabel lblThang;
+    private javax.swing.JLabel lblTienDichVu;
+    private javax.swing.JLabel lblTienDien;
+    private javax.swing.JLabel lblTienNuoc;
+    private javax.swing.JLabel lblTienPhong;
+    private javax.swing.JLabel lblTimKiem;
+    private javax.swing.JLabel lblTrangThai;
+    private javax.swing.JPanel pnlThongTin;
+    private javax.swing.JScrollPane scrHoaDon;
+    private javax.swing.JSpinner spnTienDichVu;
+    private javax.swing.JSpinner spnTienDien;
+    private javax.swing.JSpinner spnTienNuoc;
+    private javax.swing.JSpinner spnTienPhong;
+    private javax.swing.JTable tblHoaDon;
+    private javax.swing.JTextField txtTimKiem;
     // End of variables declaration//GEN-END:variables
 
     private DefaultTableModel taoBang(String... tenCot) {

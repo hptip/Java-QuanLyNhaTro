@@ -31,6 +31,9 @@ public class SuCoForm extends JPanel {
         });
         btnTim.addActionListener(suKien->napBang());
         txtTimKiem.addActionListener(suKien->napBang());
+        if (java.beans.Beans.isDesignTime()) {
+            return;
+        }
         napDanhSachPhong();
         napBang();
     }
@@ -49,28 +52,28 @@ public class SuCoForm extends JPanel {
         btnLamMoi=new JButton("Tải lại"); btnTim=new JButton("Tìm");
         tblSuCo=new JTable(); scrSuCo=new JScrollPane(tblSuCo);
         pnlThongTin.setBorder(BorderFactory.createTitledBorder("Thông tin sự cố"));
-        pnlThongTin.setPreferredSize(new Dimension(850,277));
-        lblPhong.setBounds(24, 28, 145, 30);
-        cboPhong.setBounds(179, 28, 420, 30);
+        pnlThongTin.setPreferredSize(new Dimension(850,185));
+        lblPhong.setBounds(20, 25, 90, 30);
+        cboPhong.setBounds(112, 25, 260, 30);
         pnlThongTin.add(lblPhong);
-        pnlThongTin.add(cboPhong); lblLoaiSuCo.setBounds(24, 68, 145, 30);
-        cboLoaiSuCo.setBounds(179, 68, 420, 30);
+        pnlThongTin.add(cboPhong); lblLoaiSuCo.setBounds(405, 25, 90, 30);
+        cboLoaiSuCo.setBounds(500, 25, 260, 30);
         pnlThongTin.add(lblLoaiSuCo);
         pnlThongTin.add(cboLoaiSuCo);
-        lblNgayGhiNhan.setBounds(24, 108, 145, 30);
-        spnNgayGhiNhan.setBounds(179, 108, 420, 30);
+        lblNgayGhiNhan.setBounds(20, 63, 90, 30);
+        spnNgayGhiNhan.setBounds(112, 63, 260, 30);
         pnlThongTin.add(lblNgayGhiNhan);
-        pnlThongTin.add(spnNgayGhiNhan); lblTrangThai.setBounds(24, 148, 145, 30);
-        cboTrangThai.setBounds(179, 148, 420, 30);
+        pnlThongTin.add(spnNgayGhiNhan); lblTrangThai.setBounds(405, 63, 90, 30);
+        cboTrangThai.setBounds(500, 63, 260, 30);
         pnlThongTin.add(lblTrangThai);
         pnlThongTin.add(cboTrangThai);
-        lblMoTa.setBounds(24, 188, 145, 30);
-        txtMoTa.setBounds(179, 188, 420, 30);
+        lblMoTa.setBounds(20, 101, 90, 30);
+        txtMoTa.setBounds(112, 101, 648, 30);
         pnlThongTin.add(lblMoTa);
         pnlThongTin.add(txtMoTa);
-        btnThem.setBounds(24,232,88,28); btnSua.setBounds(120,232,88,28);
-        btnXoa.setBounds(216,232,88,28); btnLamMoi.setBounds(312,232,100,28);
-        lblTimKiem.setBounds(455,232,120,28); txtTimKiem.setBounds(578,232,155,28); btnTim.setBounds(740,232,70,28);
+        btnThem.setBounds(20,145,82,28); btnSua.setBounds(108,145,82,28);
+        btnXoa.setBounds(196,145,82,28); btnLamMoi.setBounds(284,145,92,28);
+        lblTimKiem.setBounds(405,145,120,28); txtTimKiem.setBounds(528,145,175,28); btnTim.setBounds(710,145,60,28);
         pnlThongTin.add(btnThem); pnlThongTin.add(btnSua); pnlThongTin.add(btnXoa);
         pnlThongTin.add(btnLamMoi); pnlThongTin.add(lblTimKiem); pnlThongTin.add(txtTimKiem); pnlThongTin.add(btnTim);
         setLayout(new BorderLayout(8,8)); setBorder(BorderFactory.createEmptyBorder(10,10,10,10));

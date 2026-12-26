@@ -11,13 +11,13 @@ import java.util.List;
 
 public class NguoiThueDAO {
 
-    private NguoiThue docDong(ResultSet dongDuLieu) throws SQLException {
+    private NguoiThue docDong(ResultSet rs) throws SQLException {
         return new NguoiThue(
-                dongDuLieu.getString("CCCD"),
-                dongDuLieu.getString("HoTen"),
-                dongDuLieu.getString("SoDienThoai"),
-                dongDuLieu.getString("GioiTinh"),
-                dongDuLieu.getDate("NgaySinh").toLocalDate());
+                rs.getString("CCCD"),
+                rs.getString("HoTen"),
+                rs.getString("SoDienThoai"),
+                rs.getString("GioiTinh"),
+                rs.getDate("NgaySinh").toLocalDate());
     }
 
     public List<NguoiThue> timKiem(String tuKhoa) throws SQLException {
@@ -26,16 +26,16 @@ public class NguoiThueDAO {
                 + " ORDER BY HoTen";
         List<NguoiThue> danhSachNguoiThue = new ArrayList<>();
 
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             String tuKhoaTim = "%" + tuKhoa + "%";
-            lenhSQL.setString(1, tuKhoaTim);
-            lenhSQL.setString(2, tuKhoaTim);
-            lenhSQL.setString(3, tuKhoaTim);
+            ps.setString(1, tuKhoaTim);
+            ps.setString(2, tuKhoaTim);
+            ps.setString(3, tuKhoaTim);
 
-            try (ResultSet dongDuLieu = lenhSQL.executeQuery()) {
-                while (dongDuLieu.next()) {
-                    danhSachNguoiThue.add(docDong(dongDuLieu));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    danhSachNguoiThue.add(docDong(rs));
                 }
             }
         }
@@ -48,39 +48,39 @@ public class NguoiThueDAO {
 
     public boolean them(NguoiThue nguoiThue) throws SQLException {
         String sql = "INSERT INTO NguoiThue VALUES (?, ?, ?, ?, ?)";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            ghiDuLieu(lenhSQL, nguoiThue);
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ghiDuLieu(ps, nguoiThue);
+            return ps.executeUpdate() > 0;
         }
     }
 
     public boolean sua(NguoiThue nguoiThue, String cccdBanDau) throws SQLException {
         String sql = "UPDATE NguoiThue SET CCCD=?, HoTen=?, SoDienThoai=?,"
                 + " GioiTinh=?, NgaySinh=? WHERE CCCD=?";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            ghiDuLieu(lenhSQL, nguoiThue);
-            lenhSQL.setString(6, cccdBanDau);
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ghiDuLieu(ps, nguoiThue);
+            ps.setString(6, cccdBanDau);
+            return ps.executeUpdate() > 0;
         }
     }
 
-    private void ghiDuLieu(PreparedStatement lenhSQL, NguoiThue nguoiThue)
+    private void ghiDuLieu(PreparedStatement ps, NguoiThue nguoiThue)
             throws SQLException {
-        lenhSQL.setString(1, nguoiThue.getCCCD());
-        lenhSQL.setString(2, nguoiThue.getHoTen());
-        lenhSQL.setString(3, nguoiThue.getSoDienThoai());
-        lenhSQL.setString(4, nguoiThue.getGioiTinh());
-        lenhSQL.setDate(5, java.sql.Date.valueOf(nguoiThue.getNgaySinh()));
+        ps.setString(1, nguoiThue.getCCCD());
+        ps.setString(2, nguoiThue.getHoTen());
+        ps.setString(3, nguoiThue.getSoDienThoai());
+        ps.setString(4, nguoiThue.getGioiTinh());
+        ps.setDate(5, java.sql.Date.valueOf(nguoiThue.getNgaySinh()));
     }
 
     public boolean xoa(String cccd) throws SQLException {
         String sql = "DELETE FROM NguoiThue WHERE CCCD=?";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            lenhSQL.setString(1, cccd);
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, cccd);
+            return ps.executeUpdate() > 0;
         }
     }
 }

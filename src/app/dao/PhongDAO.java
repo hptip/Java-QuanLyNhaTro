@@ -14,17 +14,17 @@ public class PhongDAO {
                 + " WHERE CAST(TenPhong AS CHAR) LIKE ? ORDER BY TenPhong";
         List<Phong> danhSachPhong = new ArrayList<>();
 
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            lenhSQL.setString(1, "%" + tuKhoa + "%");
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, "%" + tuKhoa + "%");
 
-            try (ResultSet dongDuLieu = lenhSQL.executeQuery()) {
-                while (dongDuLieu.next()) {
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
                     danhSachPhong.add(new Phong(
-                            dongDuLieu.getInt("TenPhong"),
-                            dongDuLieu.getBigDecimal("GiaThue"),
-                            dongDuLieu.getBigDecimal("DienTich"),
-                            dongDuLieu.getString("TrangThai")));
+                            rs.getInt("TenPhong"),
+                            rs.getBigDecimal("GiaThue"),
+                            rs.getBigDecimal("DienTich"),
+                            rs.getString("TrangThai")));
                 }
             }
         }
@@ -37,35 +37,35 @@ public class PhongDAO {
 
     public boolean them(Phong phong) throws SQLException {
         String sql = "INSERT INTO Phong VALUES (?, ?, ?, ?)";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            lenhSQL.setInt(1, phong.getTenPhong());
-            lenhSQL.setBigDecimal(2, phong.getGiaThue());
-            lenhSQL.setBigDecimal(3, phong.getDienTich());
-            lenhSQL.setString(4, phong.getTrangThai());
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, phong.getTenPhong());
+            ps.setBigDecimal(2, phong.getGiaThue());
+            ps.setBigDecimal(3, phong.getDienTich());
+            ps.setString(4, phong.getTrangThai());
+            return ps.executeUpdate() > 0;
         }
     }
 
     public boolean sua(Phong phong) throws SQLException {
         String sql = "UPDATE Phong SET GiaThue=?, DienTich=?, TrangThai=?"
                 + " WHERE TenPhong=?";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            lenhSQL.setBigDecimal(1, phong.getGiaThue());
-            lenhSQL.setBigDecimal(2, phong.getDienTich());
-            lenhSQL.setString(3, phong.getTrangThai());
-            lenhSQL.setInt(4, phong.getTenPhong());
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBigDecimal(1, phong.getGiaThue());
+            ps.setBigDecimal(2, phong.getDienTich());
+            ps.setString(3, phong.getTrangThai());
+            ps.setInt(4, phong.getTenPhong());
+            return ps.executeUpdate() > 0;
         }
     }
 
     public boolean xoa(int soPhong) throws SQLException {
         String sql = "DELETE FROM Phong WHERE TenPhong=?";
-        try (Connection ketNoi = DBConnect.getConnection();
-             PreparedStatement lenhSQL = ketNoi.prepareStatement(sql)) {
-            lenhSQL.setInt(1, soPhong);
-            return lenhSQL.executeUpdate() > 0;
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, soPhong);
+            return ps.executeUpdate() > 0;
         }
     }
 }
