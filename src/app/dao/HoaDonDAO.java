@@ -2,6 +2,7 @@ package app.dao;
 
 import app.db.DBConnect;
 import app.model.HoaDon;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,6 +12,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HoaDonDAO {
+
+    public BigDecimal tinhTienDichVu(int tenPhong, LocalDate kyGhi)
+            throws SQLException {
+        String sql = "SELECT COALESCE(SUM(SoLuong * DonGiaApDung), 0) AS TongTien"
+                + " FROM SuDungDichVu WHERE TenPhong=? AND NgaySuDung>=? AND NgaySuDung<?";
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, tenPhong);
+            ps.setDate(2, java.sql.Date.valueOf(kyGhi));
+            ps.setDate(3, java.sql.Date.valueOf(kyGhi.plusMonths(1)));
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getBigDecimal("TongTien");
+            }
+        }
+    }
 
     private HoaDon docDong(ResultSet rs) throws SQLException {
         HoaDon hoaDon = new HoaDon();

@@ -330,3 +330,48 @@ Khi được hỏi một dòng code, thử trả lời theo bốn câu:
 4. Nếu bỏ dòng này, hành vi nào sẽ mất hoặc sai?
 
 Nếu có thể trả lời bốn câu đó cho một thao tác CRUD rồi đối chiếu UI → DAO → model → SQL, bạn đã nắm được phần lõi của ứng dụng.
+
+## 14. Hai chức năng dịch vụ mới
+
+### Luồng nghiệp vụ đã chọn
+
+- Dịch vụ là tiện ích riêng như Internet hoặc máy giặt; điện/nước vẫn nhập ở hóa đơn.
+- Danh mục dịch vụ giữ tên, đơn vị tính, đơn giá hiện tại và trạng thái `Đang phục vụ`/`Ngừng phục vụ`.
+- Mỗi lần sử dụng được ghi thành một dòng riêng: phòng, dịch vụ, ngày, số lượng.
+- Lúc ghi nhận, DB chép đơn giá và đơn vị tính hiện tại vào bản ghi sử dụng. Đổi giá/đơn vị sau đó không sửa lịch sử đã ghi.
+- Lúc lưu hóa đơn, cộng `SoLuong * DonGiaApDung` của cùng phòng từ ngày đầu kỳ tới trước ngày đầu kỳ tiếp theo. Tổng được lưu vào `HoaDon.TienDichVu`.
+- Ngừng dịch vụ chỉ đổi trạng thái. Không có nút xóa dịch vụ để tránh mất liên kết/lịch sử.
+- Mặc định đã chọn: hóa đơn giữ số tiền chốt lúc lưu. Nếu sửa hóa đơn sau này, màn hình tính lại từ các lượt sử dụng hiện có.
+
+### `DichVu` model và `DichVuDAO`
+
+`DichVu` là một JavaBean: `maDichVu` do DB cấp; `tenDichVu`, `donViTinh`, `donGia`, `trangThai` là thuộc tính có getter/setter. `toString()` trả tên cùng đơn vị để JComboBox hiển thị dễ đọc.
+
+`DichVuDAO.timKiem()` dùng cùng mẫu tìm trong DAO đã giải thích ở mục 6: một `PreparedStatement`, wildcard `%từ khóa%`, đọc `ResultSet` thành list. `layTatCa()` gọi tìm kiếm với chuỗi rỗng. `them()` chỉ ghi bốn cột nghiệp vụ và bỏ mã auto-increment. `sua()` cập nhật theo `MaDichVu`. Không có `xoa()` vì nghiệp vụ chọn ngừng phục vụ để bảo toàn lịch sử.
+
+### `SuDungDichVu` model và `SuDungDichVuDAO`
+
+`SuDungDichVu` biểu diễn một sự kiện dùng dịch vụ. `maSuDung` là mã dòng; `tenPhong`, `maDichVu` là hai khóa liên kết; `ngaySuDung`, `soLuong` mô tả sự kiện. `donGiaApDung` và `donViTinh` là bản chụp tại thời điểm ghi, không đọc lại giá hiện thời để tính lịch sử.
+
+`SuDungDichVuDAO.timKiem()` join bảng sử dụng với danh mục để lấy tên dịch vụ cho bảng UI, còn đơn vị lấy từ `DonViTinhApDung`. `them()` trước hết đọc đơn giá/đơn vị từ dịch vụ đang phục vụ; nếu không tìm thấy thì ném lỗi. Sau đó INSERT cả đơn giá và đơn vị snapshot vào `SuDungDichVu`. `sua()` cập nhật sự kiện theo mã dòng; UI gửi lại snapshot cũ nếu vẫn chọn dịch vụ cũ. `xoa()` chỉ xóa một lần sử dụng theo mã.
+
+Hai snapshot có ích vì một dịch vụ có thể đổi giá hoặc đơn vị trong tương lai. Nếu chỉ lưu `MaDichVu` rồi join giá hiện tại, lượt giặt cũ sẽ bị tính lại bằng đơn giá mới.
+
+### Hai form mới
+
+- `DichVuForm`: thêm/sửa/xóa tên, đơn vị, giá, trạng thái; bảng hiển thị toàn bộ dịch vụ. Chỉ xóa được dịch vụ chưa có lượt sử dụng; nếu đã có lịch sử thì chuyển sang ngừng phục vụ để giữ các bản ghi liên quan.
+- `SuDungDichVuForm`: chọn phòng, dịch vụ, ngày và số lượng; đơn giá hiện nhưng khóa không cho sửa vì được lấy từ danh mục. Các nút là “Thêm”, “Sửa”, “Xóa”; mỗi lần bấm Thêm ghi một sự kiện riêng. Bảng hiển thị giá snapshot và thành tiền.
+- Các form có `.form` riêng và form con `pnlThongTin` dùng Absolute Layout để vị trí control nhìn rõ, bảng nằm ở vùng Center. Mở chính form con ở Design để chỉnh các control.
+- `Beans.isDesignTime()` trả sớm trước khi gọi DAO, để form không cần DB khi NetBeans preview.
+
+### Thay đổi ở hóa đơn
+
+`HoaDonDAO.tinhTienDichVu(tenPhong, kyGhi)` dùng `SUM(SoLuong * DonGiaApDung)` và lọc ngày theo khoảng `[ngày đầu kỳ, ngày đầu kỳ kế tiếp)`. Cách này tránh phải suy ra số ngày cuối tháng và dùng được cho mọi tháng. `COALESCE(..., 0)` biến trường hợp không có lượt dùng thành 0 thay vì null.
+
+Trong `HoaDonForm`, trường dịch vụ bị khóa nhập. Listener phòng/tháng/năm cập nhật số preview; khi lưu, hàm gọi phép tính lần nữa rồi gán vào `HoaDon` trước khi gọi DAO. Như vậy hóa đơn không dựa vào số người dùng tự gõ và vẫn chốt giá đã áp dụng.
+
+### Cập nhật database an toàn
+
+`them_dichvu.sql` là script bổ sung cho database đã có dữ liệu: tạo hai bảng mới nếu chưa có, thêm dịch vụ mẫu Internet/máy giặt nếu chưa tồn tại. Script này không xóa bảng nghiệp vụ hiện tại. `quanlynhatro.sql` cũng có schema và dữ liệu mẫu mới cho cài đặt sạch; lưu ý script đó vẫn có các lệnh DROP bảng nghiệp vụ nên không chạy trên database đang cần giữ dữ liệu.
+
+`SuDungDichVu` có khóa ngoại tới Phong và DichVu, nên DB không cho xóa phòng/dịch vụ đang được dùng. Nút Xóa dịch vụ xử lý trường hợp bị ràng buộc này bằng lời nhắc chuyển sang Ngừng phục vụ. Cột `DonGiaApDung` và `DonViTinhApDung` không phải giá hiện thời của danh mục; chúng là snapshot lịch sử.

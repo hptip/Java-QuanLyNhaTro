@@ -18,6 +18,8 @@ ON DUPLICATE KEY UPDATE
     ho_ten = VALUES(ho_ten);
 
 -- Schema mới: chạy trên database trống. Không giữ các bảng CRUD cũ.
+DROP TABLE IF EXISTS SuDungDichVu;
+DROP TABLE IF EXISTS DichVu;
 DROP TABLE IF EXISTS SuCo;
 DROP TABLE IF EXISTS HoaDon;
 DROP TABLE IF EXISTS HopDong;
@@ -83,6 +85,33 @@ CREATE TABLE SuCo (
     CHECK (TrangThai IN ('Chưa xử lý', 'Đã xử lý'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE DichVu (
+    MaDichVu INT AUTO_INCREMENT PRIMARY KEY,
+    TenDichVu VARCHAR(80) NOT NULL UNIQUE,
+    DonViTinh VARCHAR(30) NOT NULL,
+    DonGia DECIMAL(18,0) NOT NULL,
+    TrangThai VARCHAR(30) NOT NULL DEFAULT 'Đang phục vụ',
+    CHECK (DonGia >= 0),
+    CHECK (TrangThai IN ('Đang phục vụ', 'Ngừng phục vụ'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE SuDungDichVu (
+    MaSuDung INT AUTO_INCREMENT PRIMARY KEY,
+    TenPhong INT NOT NULL,
+    MaDichVu INT NOT NULL,
+    NgaySuDung DATE NOT NULL,
+    SoLuong DECIMAL(10,2) NOT NULL,
+    DonGiaApDung DECIMAL(18,0) NOT NULL,
+    DonViTinhApDung VARCHAR(30) NOT NULL,
+    CONSTRAINT fk_sudung_phong FOREIGN KEY (TenPhong) REFERENCES Phong(TenPhong) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_sudung_dichvu FOREIGN KEY (MaDichVu) REFERENCES DichVu(MaDichVu) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CHECK (SoLuong > 0 AND DonGiaApDung >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO DichVu (TenDichVu, DonViTinh, DonGia, TrangThai) VALUES
+('Internet', 'tháng', 150000, 'Đang phục vụ'),
+('Máy giặt', 'lượt', 20000, 'Đang phục vụ');
+
 INSERT INTO Phong (TenPhong,GiaThue,DienTich,TrangThai) VALUES
 (101,3500000,22.50,'Đang sử dụng'),(102,3800000,25.00,'Đang sử dụng'),
 (103,3200000,20.00,'Đang sử dụng'),(201,4500000,30.00,'Đang sử dụng'),
@@ -105,14 +134,19 @@ INSERT INTO HopDong (TenPhong,CCCD,NgayBatDau,NgayKetThuc,TienDatCoc,GiaThue,Tra
 (202,'079199025473','2026-02-01','2027-01-31',4200000,4200000,'Có hiệu lực');
 
 INSERT INTO HoaDon (KyGhi,TenPhong,TienPhong,TienDien,TienNuoc,TienDichVu,TrangThai) VALUES
-('2026-06-01',101,3500000,286000,85000,150000,'Đã thanh toán'),
-('2026-06-01',102,3800000,412000,120000,150000,'Chưa thanh toán'),
-('2026-06-01',103,3200000,198000,65000,100000,'Đã thanh toán'),
-('2026-06-01',201,4500000,530000,160000,200000,'Chưa thanh toán'),
-('2026-06-01',202,4200000,354000,105000,150000,'Đã thanh toán');
+('2026-06-01',101,3500000,286000,85000,190000,'Đã thanh toán'),
+('2026-06-01',102,3800000,412000,120000,170000,'Chưa thanh toán'),
+('2026-06-01',103,3200000,198000,65000,0,'Đã thanh toán'),
+('2026-06-01',201,4500000,530000,160000,150000,'Chưa thanh toán'),
+('2026-06-01',202,4200000,354000,105000,0,'Đã thanh toán');
 
 INSERT INTO SuCo (TenPhong,LoaiSuCo,NgayGhiNhan,TrangThai,MoTa) VALUES
 (102,'Nước','2026-06-04','Đã xử lý','Vòi lavabo rò nước, đã thay gioăng.'),
 (201,'Điện','2026-06-08','Chưa xử lý','Ổ cắm cạnh cửa sổ chập chờn.'),
 (101,'Khác','2026-06-10','Đã xử lý','Khóa cửa phòng bị kẹt, đã căn chỉnh.'),
 (202,'Nước','2026-06-12','Chưa xử lý','Áp lực nước vòi sen yếu.');
+
+INSERT INTO SuDungDichVu (TenPhong,MaDichVu,NgaySuDung,SoLuong,DonGiaApDung,DonViTinhApDung) VALUES
+(101,1,'2026-06-01',1,150000,'tháng'),(101,2,'2026-06-05',2,20000,'lượt'),
+(102,1,'2026-06-01',1,150000,'tháng'),(102,2,'2026-06-08',1,20000,'lượt'),
+(201,1,'2026-06-01',1,150000,'tháng');

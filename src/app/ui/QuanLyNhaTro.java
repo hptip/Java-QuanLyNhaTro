@@ -39,6 +39,8 @@ public class QuanLyNhaTro extends JFrame {
         pnlHopDong = new app.ui.HopDongForm();
         pnlHoaDon = new app.ui.HoaDonForm();
         pnlSuCo = new app.ui.SuCoForm();
+        pnlDichVu = new app.ui.DichVuForm();
+        pnlSuDungDichVu = new app.ui.SuDungDichVuForm();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Quản lý nhà trọ");
@@ -57,6 +59,8 @@ public class QuanLyNhaTro extends JFrame {
         tabs.addTab("Hợp đồng", pnlHopDong);
         tabs.addTab("Hóa đơn", pnlHoaDon);
         tabs.addTab("Sự cố", pnlSuCo);
+        tabs.addTab("Dịch vụ", pnlDichVu);
+        tabs.addTab("Sử dụng dịch vụ", pnlSuDungDichVu);
 
         getContentPane().add(tabs, java.awt.BorderLayout.CENTER);
 
@@ -71,11 +75,13 @@ public class QuanLyNhaTro extends JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel lblTieuDe;
+    private app.ui.DichVuForm pnlDichVu;
     private app.ui.HoaDonForm pnlHoaDon;
     private app.ui.HopDongForm pnlHopDong;
     private app.ui.NguoiThueForm pnlNguoiThue;
     private app.ui.PhongForm pnlPhong;
     private app.ui.SuCoForm pnlSuCo;
+    private app.ui.SuDungDichVuForm pnlSuDungDichVu;
     private javax.swing.JPanel pnlTieuDe;
     private javax.swing.JTabbedPane tabs;
     // End of variables declaration//GEN-END:variables

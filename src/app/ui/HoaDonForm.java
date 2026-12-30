@@ -23,6 +23,8 @@ public class HoaDonForm extends JPanel {
         spnTienDien.setModel(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 1.0));
         spnTienNuoc.setModel(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 1.0));
         spnTienDichVu.setModel(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 1.0));
+        spnTienDichVu.setEnabled(false);
+        spnTienDichVu.setToolTipText("Tự cộng từ các lượt sử dụng dịch vụ trong phòng và tháng đã chọn.");
         modelBang=taoBang("Kỳ ghi","Phòng","Tiền phòng","Điện","Nước","Dịch vụ","Tổng tiền","Trạng thái");
         tblHoaDon.setModel(modelBang);
         for(int i=1;i<=12;i++)cboThang.addItem(i);
@@ -43,6 +45,9 @@ public class HoaDonForm extends JPanel {
         }
         napDanhSachPhong();
         napBang();
+        cboPhong.addActionListener(suKien -> capNhatTienDichVu());
+        cboThang.addActionListener(suKien -> capNhatTienDichVu());
+        cboNam.addActionListener(suKien -> capNhatTienDichVu());
     }
 
     @SuppressWarnings("unchecked")
@@ -118,7 +123,7 @@ public class HoaDonForm extends JPanel {
         pnlThongTin.add(spnTienNuoc);
         spnTienNuoc.setBounds(500, 99, 260, 30);
 
-        lblTienDichVu.setText("Tiền dịch vụ (đ):");
+        lblTienDichVu.setText("Dịch vụ (đ):");
         pnlThongTin.add(lblTienDichVu);
         lblTienDichVu.setBounds(20, 136, 90, 30);
         pnlThongTin.add(spnTienDichVu);
@@ -175,6 +180,21 @@ public class HoaDonForm extends JPanel {
             baoLoi(loi);
         }
     }
+    private void capNhatTienDichVu() {
+        Phong phong = (Phong) cboPhong.getSelectedItem();
+        Integer thang = (Integer) cboThang.getSelectedItem();
+        Integer nam = (Integer) cboNam.getSelectedItem();
+        if (phong == null || thang == null || nam == null) {
+            return;
+        }
+        try {
+            LocalDate kyGhi = LocalDate.of(nam, thang, 1);
+            BigDecimal tienDichVu = hoaDonDAO.tinhTienDichVu(phong.getTenPhong(), kyGhi);
+            spnTienDichVu.setValue(tienDichVu.doubleValue());
+        } catch (SQLException loi) {
+            baoLoi(loi);
+        }
+    }
     private void napBang() {
         try {
             danhSachHoaDon=hoaDonDAO.timKiem(txtTimKiem.getText().trim());
@@ -216,7 +236,8 @@ public class HoaDonForm extends JPanel {
             hoaDonDuocChon.setTienPhong(tienTu(spnTienPhong));
             hoaDonDuocChon.setTienDien(tienTu(spnTienDien));
             hoaDonDuocChon.setTienNuoc(tienTu(spnTienNuoc));
-            hoaDonDuocChon.setTienDichVu(tienTu(spnTienDichVu));
+            hoaDonDuocChon.setTienDichVu(
+                    hoaDonDAO.tinhTienDichVu(phongDuocChon.getTenPhong(), hoaDonDuocChon.getKyGhi()));
             hoaDonDuocChon.setTrangThai((String)cboTrangThai.getSelectedItem());
             if(dangSua) {
                 if(kyGhiBanDau==null)throw new IllegalArgumentException("Chọn hóa đơn cần sửa.");
@@ -254,6 +275,7 @@ public class HoaDonForm extends JPanel {
         cboTrangThai.setSelectedIndex(0);
         cboThang.setSelectedItem(LocalDate.now().getMonthValue());
         cboNam.setSelectedItem(LocalDate.now().getYear());
+        capNhatTienDichVu();
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

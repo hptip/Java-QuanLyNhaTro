@@ -2,6 +2,14 @@
 <project-private xmlns="http://www.netbeans.org/ns/project-private/1">
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
-        <group/>
+        <group>
+            <file>file:/C:/Users/ADMIN/Desktop/Java/Java-QuanLyNhaTro/src/app/model/HoaDon.java</file>
+            <file>file:/C:/Users/ADMIN/Desktop/Java/Java-QuanLyNhaTro/src/app/model/HopDong.java</file>
+            <file>file:/C:/Users/ADMIN/Desktop/Java/Java-QuanLyNhaTro/src/app/dao/HoaDonDAO.java</file>
+            <file>file:/C:/Users/ADMIN/Desktop/Java/Java-QuanLyNhaTro/src/app/ui/LoginForm.java</file>
+            <file>file:/C:/Users/ADMIN/Desktop/Java/Java-QuanLyNhaTro/src/app/dao/TaiKhoanDAO.java</file>
+            <file>file:/C:/Users/ADMIN/Desktop/Java/Java-QuanLyNhaTro/src/app/ui/HoaDonForm.java</file>
+            <file>file:/C:/Users/ADMIN/Desktop/Java/Java-QuanLyNhaTro/src/app/ui/QuanLyNhaTro.java</file>
+        </group>
     </open-files>
 </project-private>

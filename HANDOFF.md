@@ -2,18 +2,18 @@
 
 ## Trạng thái cần xử lý trước tiên
 
-Người dùng vẫn thấy `QuanLyNhaTro.java` trống trong NetBeans Design. Chưa giải quyết được vấn đề này. Không được kết luận rằng Design đã hoạt động chỉ vì `ant jar` build thành công: build không kiểm tra NetBeans GUI Builder.
+Trước lần cập nhật dịch vụ, người dùng thấy vùng nội dung `QuanLyNhaTro` trống trong NetBeans Design. Metadata form chính vừa được chỉnh lại để thêm constraint North/Center và bỏ layout bị gán lên các form con custom. Chưa mở lại NetBeans để xác nhận kết quả. Không được kết luận Design hoạt động chỉ vì build thành công: build không kiểm tra NetBeans GUI Builder.
 
-Tệp `src/app/ui/QuanLyNhaTro.form` hiện cần được xem là nguồn lỗi chính:
+Lịch sử chẩn đoán của `src/app/ui/QuanLyNhaTro.form`:
 
-- NetBeans đang lưu năm tab con dưới dạng `<Container class="app.ui.*Form">` và thêm `DesignBorderLayout` cho từng container.
-- Metadata tab đã bị đổi về `tab1` ... `tab5`, không còn nhãn tiếng Việt.
-- Metadata không thể hiện các constraint BorderLayout North/Center/South cho tiêu đề, tab và chân trang.
+- NetBeans từng lưu năm tab con dưới dạng `<Container class="app.ui.*Form">` và thêm `DesignBorderLayout` cho từng container.
+- Trước đây metadata tab dùng `tab1` ... `tab5` làm cả tên hiển thị; hiện title đã đặt tiếng Việt còn tên nội bộ vẫn là `tab1` ... `tab7`.
+- Metadata cũ thiếu constraint BorderLayout North/Center/South; hiện tiêu đề có North, tabs có Center và chân trang đã bỏ.
 - Lịch sử lỗi trong NetBeans là: `Error in loading component: [JFrame]->tabs->pnlPhong` (tương tự bốn form khác), `Failed to initialize layout of this container.`
 - Trước đó đã thử đổi custom child thành `<Component>`, nhưng lần NetBeans lưu sau đã chuyển về `<Container>` và vẫn trống. Có thể Designer đã ghi đè metadata khi mở/lưu form.
-- Java runtime trong `QuanLyNhaTro.java` đã được chỉnh để set `BorderLayout`, add tiêu đề NORTH, tabs CENTER, chân trang SOUTH, và tên tab tiếng Việt. Lần build sau đó thành công. Đây chỉ xác nhận compile, chưa xác nhận Design.
+- Java runtime trong `QuanLyNhaTro.java` đặt BorderLayout, add tiêu đề NORTH và tabs CENTER. Các tab mới Dịch vụ/Sử dụng dịch vụ đã thêm bằng form con.
 
-Ưu tiên xử lý bằng cách mở và kiểm tra exception chi tiết trong NetBeans Form Editor, rồi sửa `.form` theo đúng schema mà phiên bản NetBeans đang dùng. Cần bảo toàn đồng bộ phần `initComponents()` được đánh dấu Generated Code và metadata `.form`; tránh sửa một phía rồi để NetBeans sinh lại phía còn lại. Người dùng muốn nhìn thấy được và chỉnh sửa bố cục bằng Design kéo thả, không chỉ chạy đúng ở runtime.
+Ưu tiên kế tiếp là mở và kiểm tra form chính cùng hai form mới trong NetBeans Form Editor. Nếu còn lỗi, lấy exception chi tiết rồi điều chỉnh schema `.form` theo phiên bản NetBeans. Bảo toàn đồng bộ `initComponents()` và metadata `.form`; không sửa một phía rồi để NetBeans sinh lại phía còn lại.
 
 ## Việc vừa làm ở các form con
 
@@ -49,3 +49,16 @@ Các form con dựng component bằng `setBounds()` trên panel null layout. B�
 ## Lưu ý với trạng thái Git
 
 Working tree có nhiều thay đổi từ các lượt trước, gồm source, `.form`, cấu hình NetBeans, SQL và build artifacts. Không reset hoặc dọn file thay đổi hàng loạt. Tập trung các file nguồn cần thiết và tránh commit nếu chưa được yêu cầu.
+
+## Bổ sung quản lý dịch vụ
+
+Đã thêm hai luồng mới theo yêu cầu:
+
+- Danh mục dịch vụ có tên, đơn vị tính, đơn giá hiện tại và trạng thái `Đang phục vụ`/`Ngừng phục vụ`. Có nút xóa; khóa ngoại ngăn xóa nếu dịch vụ đã có lịch sử, khi đó đổi trạng thái để giữ lịch sử.
+- Mỗi lần dùng được ghi riêng theo phòng, dịch vụ, ngày và số lượng. Bản ghi chụp đơn giá và đơn vị tính tại thời điểm lưu.
+- Khi lưu hóa đơn, `TienDichVu` được tính bằng tổng `SoLuong * DonGiaApDung` trong phòng và kỳ hóa đơn. Trường này khóa nhập trên UI.
+- Tạo UI trong `DichVuForm` và `SuDungDichVuForm`, mỗi form có metadata `.form` riêng. Tab mới là `Dịch vụ` và `Sử dụng dịch vụ`.
+- `them_dichvu.sql` là script bổ sung an toàn cho database đã có dữ liệu; `quanlynhatro.sql` đã được cập nhật cho cài đặt sạch và vẫn có lệnh DROP các bảng nghiệp vụ.
+- `GIAI-THICH-CODE.md` có phần giải thích riêng cho model/DAO/UI/SQL dịch vụ.
+
+Metadata form chính đã được chỉnh: đặt tiêu đề North, tabs Center và bỏ layout metadata bị gán lên các form con custom. Chưa xác nhận trực tiếp bằng NetBeans Form Editor; cần mở Design để kiểm tra các form con và form chính sau khi nạp project.
