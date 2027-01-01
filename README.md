@@ -8,13 +8,13 @@
 
 ## Thành viên nhóm
 
-| STT | Họ và tên | MSSV |
-| --- | --- | --- |
-| 1 | Bùi Hoàng Anh | 75DCTT21207 |
-| 2 | Đinh Cao Hùng | 75DCTT21350 |
-| 3 | Lê Quang Huy | 75DCTT21359 |
-| 4 | Phạm Mạnh Hùng | 75DCTT21355 |
-| 5 | Đặng Quốc Anh | 75DCTT21212 |
+| STT | Họ và tên | MSSV | Nhiệm vụ |
+| --- | --- | --- | --- |
+| 1 | Bùi Hoàng Anh | 75DCTT21207 | Đơn giá điện nước, Chỉ số điện nước, Lịch xem trọ |
+| 2 | Đinh Cao Hùng | 75DCTT21350 | Phòng, Người thuê, Hợp đồng |
+| 3 | Lê Quang Huy | 75DCTT21359 | Dịch vụ, Sử dụng dịch vụ, Hóa đơn |
+| 4 | Phạm Mạnh Hùng | 75DCTT21355 | Tài sản chung, Sự cố, Nhà cung cấp |
+| 5 | Đặng Quốc Anh | 75DCTT21212 | Xe, Nội quy, Vi phạm nội quy |
 
 ## Mục tiêu của dự án
 
