@@ -1,37 +1,53 @@
 package app.ui;
 
+// Dùng các lớp thư viện chuẩn của Java.
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.util.Map;
 import java.util.function.Supplier;
+// Dùng các thành phần Swing để tạo giao diện.
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
+// Cửa sổ chính chứa các tab chức năng dành cho chủ trọ.
 public class QuanLyNhaTro extends JFrame {
 
+    // Hàm khởi tạo cửa sổ chính, bố trí tab và nạp màn hình đầu.
     public QuanLyNhaTro() {
+        // Tạo các thành phần giao diện từ mã NetBeans sinh.
         initComponents();
 
+        // Tạo khoảng đệm quanh vùng hiển thị.
         tabs.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        // Đặt cỡ chữ và kiểu chữ cho tiêu đề.
         lblTieuDe.setFont(new Font("Segoe UI", Font.BOLD, 23));
+        // Đặt màu chữ của tiêu đề.
         lblTieuDe.setForeground(Color.WHITE);
+        // Đặt màu nền của vùng tiêu đề.
         pnlTieuDe.setBackground(new Color(27, 48, 68));
+        // Tạo khoảng đệm quanh vùng hiển thị.
         pnlTieuDe.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
 
+        // Giới hạn độ thu nhỏ để các thành phần còn đủ chỗ hiển thị.
         setMinimumSize(new Dimension(850, 520));
+        // Đặt kích thước ban đầu của cửa sổ khi chạy.
         setSize(1050, 650);
+        // Căn cửa sổ ở giữa màn hình.
         setLocationRelativeTo(null);
 
+        // Ở chế độ Design, dựng giao diện mà không cần truy vấn database.
         if (!java.beans.Beans.isDesignTime()) {
             ganCacManHinh();
         }
     }
 
+    // Gắn từng tab với hàm tạo form tương ứng khi mở lần đầu.
     private void ganCacManHinh() {
+        // Mỗi panel trong tab gắn với một hàm tạo form qua cú pháp TênLớp::new.
         Map<JPanel, Supplier<? extends JPanel>> cacManHinh = Map.ofEntries(
                 Map.entry(pnlPhong, PhongForm::new),
                 Map.entry(pnlNguoiThue, NguoiThueForm::new),
@@ -49,20 +65,27 @@ public class QuanLyNhaTro extends JFrame {
                 Map.entry(pnlDonGiaDienNuoc, DonGiaDienNuocForm::new),
                 Map.entry(pnlChiSoDienNuoc, ChiSoDienNuocForm::new)
         );
+        // Mỗi lần đổi tab, mở form nếu nội dung chưa được nạp.
         tabs.addChangeListener(suKien -> moTab(cacManHinh));
         moTab(cacManHinh);
     }
 
+    // Gắn nội dung vào tab đang chọn khi tab chưa có form.
     private void moTab(Map<JPanel, Supplier<? extends JPanel>> cacManHinh) {
         if (tabs.getSelectedComponent() instanceof JPanel tab
                 && tab.getComponentCount() == 0 && cacManHinh.containsKey(tab)) {
+            // Gọi hàm tạo đã đăng ký rồi đặt form vào giữa panel của tab.
             tab.add(cacManHinh.get(tab).get(), BorderLayout.CENTER);
+            // Tính lại bố cục sau khi vừa thêm form.
             tab.revalidate();
+            // Vẽ lại tab để nội dung vừa thêm xuất hiện.
             tab.repaint();
         }
     }
 
     @SuppressWarnings("unchecked")
+    // NetBeans tạo giao diện ở đây theo thiết kế của tệp .form. Chỉnh bằng tab Design.
+    // new tạo thành phần, add gắn vào vùng chứa và setBounds đặt vị trí, kích thước.
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -134,12 +157,17 @@ public class QuanLyNhaTro extends JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    // Khởi tạo cửa sổ trên luồng sự kiện của Swing.
     public static void main(String[] args) {
+        // Mở cửa sổ quản lý nhà trọ.
         SwingUtilities.invokeLater(() -> new QuanLyNhaTro().setVisible(true));
     }
 
 
 
+    // Các biến dưới đây là thành phần được tạo trong initComponents.
+    // lbl là nhãn, txt là ô nhập, cbo là danh sách chọn, spn là ô số hoặc ngày.
+    // btn là nút, pnl là panel, tbl là bảng và scr là vùng cuộn.
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel lblTieuDe;
     private javax.swing.JPanel pnlPhong;
