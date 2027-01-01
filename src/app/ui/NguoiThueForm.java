@@ -174,7 +174,11 @@ public class NguoiThueForm extends JPanel {
             nguoiThueDAO.xoa(danhSachNguoiThue.get(viTriDong).getCCCD());
             napBang();
         } catch (SQLException loi) {
-            baoLoi(new SQLException("Không thể xóa người thuê còn hợp đồng liên kết."));
+            if (loi.getErrorCode() == 1451) {
+                baoLoi(new SQLException("Không thể xóa người thuê vì đang có dữ liệu liên quan."));
+            } else {
+                baoLoi(loi);
+            }
         }
     }
 

@@ -11,10 +11,12 @@ import javax.swing.table.DefaultTableModel;
 public class HoaDonForm extends JPanel {
     private final HoaDonDAO hoaDonDAO=new HoaDonDAO();
     private final PhongDAO phongDAO=new PhongDAO();
+    private final ChiSoDienNuocDAO chiSoDienNuocDAO = new ChiSoDienNuocDAO();
     private java.util.List<HoaDon> danhSachHoaDon=new ArrayList<>();
     private LocalDate kyGhiBanDau;
     private int soPhongBanDau;
     private DefaultTableModel modelBang;
+    private boolean dangChonDong;
 
 
     public HoaDonForm() {
@@ -23,6 +25,8 @@ public class HoaDonForm extends JPanel {
         spnTienDien.setModel(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 1.0));
         spnTienNuoc.setModel(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 1.0));
         spnTienDichVu.setModel(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 1.0));
+        spnTienDien.setEnabled(false);
+        spnTienNuoc.setEnabled(false);
         spnTienDichVu.setEnabled(false);
         spnTienDichVu.setToolTipText("Tự cộng từ các lượt sử dụng dịch vụ trong phòng và tháng đã chọn.");
         modelBang=taoBang("Kỳ ghi","Phòng","Tiền phòng","Điện","Nước","Dịch vụ","Tổng tiền","Trạng thái");
@@ -45,9 +49,9 @@ public class HoaDonForm extends JPanel {
         }
         napDanhSachPhong();
         napBang();
-        cboPhong.addActionListener(suKien -> capNhatTienDichVu());
-        cboThang.addActionListener(suKien -> capNhatTienDichVu());
-        cboNam.addActionListener(suKien -> capNhatTienDichVu());
+        cboPhong.addActionListener(suKien -> capNhatTienTuDong());
+        cboThang.addActionListener(suKien -> capNhatTienTuDong());
+        cboNam.addActionListener(suKien -> capNhatTienTuDong());
     }
 
     @SuppressWarnings("unchecked")
@@ -180,7 +184,10 @@ public class HoaDonForm extends JPanel {
             baoLoi(loi);
         }
     }
-    private void capNhatTienDichVu() {
+    private void capNhatTienTuDong() {
+        if (dangChonDong) {
+            return;
+        }
         Phong phong = (Phong) cboPhong.getSelectedItem();
         Integer thang = (Integer) cboThang.getSelectedItem();
         Integer nam = (Integer) cboNam.getSelectedItem();
@@ -189,6 +196,13 @@ public class HoaDonForm extends JPanel {
         }
         try {
             LocalDate kyGhi = LocalDate.of(nam, thang, 1);
+            ChiSoDienNuoc chiSo = chiSoDienNuocDAO.layTheoKy(phong.getTenPhong(), kyGhi);
+            spnTienDien.setValue(chiSo == null ? 0.0 : chiSo.getTienDien().doubleValue());
+            spnTienNuoc.setValue(chiSo == null ? 0.0 : chiSo.getTienNuoc().doubleValue());
+            String ghiChu = chiSo == null ? "Chưa có chỉ số điện nước của phòng trong kỳ này."
+                    : "Tự lấy từ chỉ số của phòng và tháng đã chọn.";
+            spnTienDien.setToolTipText(ghiChu);
+            spnTienNuoc.setToolTipText(ghiChu);
             BigDecimal tienDichVu = hoaDonDAO.tinhTienDichVu(phong.getTenPhong(), kyGhi);
             spnTienDichVu.setValue(tienDichVu.doubleValue());
         } catch (SQLException loi) {
@@ -217,13 +231,35 @@ public class HoaDonForm extends JPanel {
         HoaDon hoaDonDuocChon=danhSachHoaDon.get(dongDuocChon);
         kyGhiBanDau=hoaDonDuocChon.getKyGhi();
         soPhongBanDau=hoaDonDuocChon.getTenPhong();
-        cboThang.setSelectedItem(kyGhiBanDau.getMonthValue());
-        cboNam.setSelectedItem(kyGhiBanDau.getYear());
-        for(int i=0;i<cboPhong.getItemCount();i++)if(((Phong)cboPhong.getItemAt(i)).getTenPhong()==soPhongBanDau)cboPhong.setSelectedIndex(i);
+        dangChonDong = true;
+        try {
+            cboThang.setSelectedItem(kyGhiBanDau.getMonthValue());
+            boolean coNam = false;
+            for (int i = 0; i < cboNam.getItemCount(); i++) {
+                if (cboNam.getItemAt(i).equals(kyGhiBanDau.getYear())) {
+                    coNam = true;
+                    break;
+                }
+            }
+            if (!coNam) {
+                cboNam.addItem(kyGhiBanDau.getYear());
+            }
+            cboNam.setSelectedItem(kyGhiBanDau.getYear());
+            for (int i = 0; i < cboPhong.getItemCount(); i++) {
+                if (((Phong) cboPhong.getItemAt(i)).getTenPhong() == soPhongBanDau) {
+                    cboPhong.setSelectedIndex(i);
+                    break;
+                }
+            }
+        } finally {
+            dangChonDong = false;
+        }
         spnTienPhong.setValue(hoaDonDuocChon.getTienPhong().doubleValue());
         spnTienDien.setValue(hoaDonDuocChon.getTienDien().doubleValue());
         spnTienNuoc.setValue(hoaDonDuocChon.getTienNuoc().doubleValue());
         spnTienDichVu.setValue(hoaDonDuocChon.getTienDichVu().doubleValue());
+        spnTienDien.setToolTipText("Tiền điện đã lưu trên hóa đơn.");
+        spnTienNuoc.setToolTipText("Tiền nước đã lưu trên hóa đơn.");
         cboTrangThai.setSelectedItem(hoaDonDuocChon.getTrangThai());
     }
     private void luuDuLieu(boolean dangSua) {
@@ -234,16 +270,17 @@ public class HoaDonForm extends JPanel {
             hoaDonDuocChon.setKyGhi(LocalDate.of((Integer)cboNam.getSelectedItem(),(Integer)cboThang.getSelectedItem(),1));
             hoaDonDuocChon.setTenPhong(phongDuocChon.getTenPhong());
             hoaDonDuocChon.setTienPhong(tienTu(spnTienPhong));
-            hoaDonDuocChon.setTienDien(tienTu(spnTienDien));
-            hoaDonDuocChon.setTienNuoc(tienTu(spnTienNuoc));
-            hoaDonDuocChon.setTienDichVu(
-                    hoaDonDAO.tinhTienDichVu(phongDuocChon.getTenPhong(), hoaDonDuocChon.getKyGhi()));
             hoaDonDuocChon.setTrangThai((String)cboTrangThai.getSelectedItem());
+            boolean daLuu;
             if(dangSua) {
                 if(kyGhiBanDau==null)throw new IllegalArgumentException("Chọn hóa đơn cần sửa.");
-                hoaDonDAO.sua(hoaDonDuocChon,kyGhiBanDau,soPhongBanDau);
+                daLuu = hoaDonDAO.sua(hoaDonDuocChon, kyGhiBanDau, soPhongBanDau);
+            } else {
+                daLuu = hoaDonDAO.them(hoaDonDuocChon);
             }
-            else hoaDonDAO.them(hoaDonDuocChon);
+            if (!daLuu) {
+                throw new SQLException("Không tìm thấy hóa đơn cần lưu. Hãy làm mới danh sách.");
+            }
             napBang();
             JOptionPane.showMessageDialog(this, "Đã lưu dữ liệu.");
         }
@@ -273,9 +310,14 @@ public class HoaDonForm extends JPanel {
         spnTienNuoc.setValue(0.0);
         spnTienDichVu.setValue(0.0);
         cboTrangThai.setSelectedIndex(0);
-        cboThang.setSelectedItem(LocalDate.now().getMonthValue());
-        cboNam.setSelectedItem(LocalDate.now().getYear());
-        capNhatTienDichVu();
+        dangChonDong = true;
+        try {
+            cboThang.setSelectedItem(LocalDate.now().getMonthValue());
+            cboNam.setSelectedItem(LocalDate.now().getYear());
+        } finally {
+            dangChonDong = false;
+        }
+        capNhatTienTuDong();
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

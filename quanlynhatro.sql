@@ -1,3 +1,4 @@
+-- Cài đặt đầy đủ hoặc bổ sung các bảng còn thiếu, giữ dữ liệu đã có.
 CREATE DATABASE IF NOT EXISTS quanlynhatro_demo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE quanlynhatro_demo;
 SET NAMES utf8mb4;
@@ -9,24 +10,13 @@ CREATE TABLE IF NOT EXISTS taikhoan (
     ho_ten VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Tạo tài khoản đăng nhập mẫu khi chưa có tài khoản admin.
 INSERT INTO taikhoan (ten_dn, salt, mat_khau, ho_ten)
-VALUES ('admin', 'a1b2c3d4e5f6',
-        SHA2(CONCAT('a1b2c3d4e5f6', '123456'), 256), 'Quản trị viên')
-ON DUPLICATE KEY UPDATE
-    salt = VALUES(salt),
-    mat_khau = VALUES(mat_khau),
-    ho_ten = VALUES(ho_ten);
+SELECT 'admin', 'a1b2c3d4e5f6',
+       SHA2(CONCAT('a1b2c3d4e5f6', '123456'), 256), 'Quản trị viên'
+WHERE NOT EXISTS (SELECT 1 FROM taikhoan WHERE ten_dn = 'admin');
 
--- Schema mới: chạy trên database trống. Không giữ các bảng CRUD cũ.
-DROP TABLE IF EXISTS SuDungDichVu;
-DROP TABLE IF EXISTS DichVu;
-DROP TABLE IF EXISTS SuCo;
-DROP TABLE IF EXISTS HoaDon;
-DROP TABLE IF EXISTS HopDong;
-DROP TABLE IF EXISTS NguoiThue;
-DROP TABLE IF EXISTS Phong;
-
-CREATE TABLE Phong (
+CREATE TABLE IF NOT EXISTS Phong (
     TenPhong INT PRIMARY KEY,
     GiaThue DECIMAL(18,0) NOT NULL,
     DienTich DECIMAL(8,2) NOT NULL,
@@ -35,7 +25,7 @@ CREATE TABLE Phong (
     CHECK (TrangThai IN ('Đang sử dụng', 'Ngừng sử dụng'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE NguoiThue (
+CREATE TABLE IF NOT EXISTS NguoiThue (
     CCCD VARCHAR(20) PRIMARY KEY,
     HoTen VARCHAR(100) NOT NULL,
     SoDienThoai VARCHAR(20) NOT NULL,
@@ -43,7 +33,7 @@ CREATE TABLE NguoiThue (
     NgaySinh DATE NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE HopDong (
+CREATE TABLE IF NOT EXISTS HopDong (
     TenPhong INT NOT NULL,
     CCCD VARCHAR(20) NOT NULL,
     NgayBatDau DATE NOT NULL,
@@ -58,7 +48,7 @@ CREATE TABLE HopDong (
     CHECK (TrangThai IN ('Có hiệu lực', 'Hết hiệu lực', 'Đã thanh lý'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE HoaDon (
+CREATE TABLE IF NOT EXISTS HoaDon (
     KyGhi DATE NOT NULL,
     TenPhong INT NOT NULL,
     TienPhong DECIMAL(18,0) NOT NULL DEFAULT 0,
@@ -73,7 +63,7 @@ CREATE TABLE HoaDon (
     CHECK (TrangThai IN ('Chưa thanh toán', 'Đã thanh toán'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE SuCo (
+CREATE TABLE IF NOT EXISTS SuCo (
     MaSuCo INT AUTO_INCREMENT PRIMARY KEY,
     TenPhong INT NOT NULL,
     LoaiSuCo VARCHAR(40) NOT NULL,
@@ -85,7 +75,7 @@ CREATE TABLE SuCo (
     CHECK (TrangThai IN ('Chưa xử lý', 'Đã xử lý'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE DichVu (
+CREATE TABLE IF NOT EXISTS DichVu (
     MaDichVu INT AUTO_INCREMENT PRIMARY KEY,
     TenDichVu VARCHAR(80) NOT NULL UNIQUE,
     DonViTinh VARCHAR(30) NOT NULL,
@@ -95,7 +85,7 @@ CREATE TABLE DichVu (
     CHECK (TrangThai IN ('Đang phục vụ', 'Ngừng phục vụ'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE SuDungDichVu (
+CREATE TABLE IF NOT EXISTS SuDungDichVu (
     MaSuDung INT AUTO_INCREMENT PRIMARY KEY,
     TenPhong INT NOT NULL,
     MaDichVu INT NOT NULL,
@@ -108,45 +98,96 @@ CREATE TABLE SuDungDichVu (
     CHECK (SoLuong > 0 AND DonGiaApDung >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO DichVu (TenDichVu, DonViTinh, DonGia, TrangThai) VALUES
-('Internet', 'tháng', 150000, 'Đang phục vụ'),
-('Máy giặt', 'lượt', 20000, 'Đang phục vụ');
+CREATE TABLE IF NOT EXISTS LichXemTro (
+    MaLichHen INT AUTO_INCREMENT PRIMARY KEY,
+    NgayHen DATE NOT NULL,
+    TenNguoiHen VARCHAR(100) NOT NULL,
+    SoDienThoai VARCHAR(20) NOT NULL,
+    MoTaYeuCau VARCHAR(500),
+    INDEX idx_lichxemtro_ngay (NgayHen)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO Phong (TenPhong,GiaThue,DienTich,TrangThai) VALUES
-(101,3500000,22.50,'Đang sử dụng'),(102,3800000,25.00,'Đang sử dụng'),
-(103,3200000,20.00,'Đang sử dụng'),(201,4500000,30.00,'Đang sử dụng'),
-(202,4200000,28.00,'Đang sử dụng'),(203,3000000,18.50,'Ngừng sử dụng');
+CREATE TABLE IF NOT EXISTS Xe (
+    MaXe INT AUTO_INCREMENT PRIMARY KEY,
+    CCCD VARCHAR(20) NOT NULL,
+    BienSo VARCHAR(20) NOT NULL UNIQUE,
+    LoaiXe VARCHAR(40) NOT NULL,
+    NgayDangKy DATE NOT NULL,
+    GhiChu VARCHAR(200),
+    CONSTRAINT fk_xe_nguoithue FOREIGN KEY (CCCD)
+        REFERENCES NguoiThue(CCCD) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO NguoiThue (CCCD,HoTen,SoDienThoai,GioiTinh,NgaySinh) VALUES
-('079205014628','Nguyễn Minh Anh','0903124786','Nữ','2005-04-18'),
-('079198023517','Trần Quốc Bảo','0918246307','Nam','1998-11-02'),
-('079201036842','Lê Thị Thu Hà','0987651420','Nữ','2001-07-23'),
-('079196008351','Phạm Đức Long','0934125876','Nam','1996-02-14'),
-('079203017926','Võ Ngọc Mai','0976351824','Nữ','2003-09-09'),
-('079199025473','Đặng Thành Nam','0908765123','Nam','1999-12-30');
+CREATE TABLE IF NOT EXISTS NhaCungCap (
+    MaNhaCungCap INT AUTO_INCREMENT PRIMARY KEY,
+    TenNhaCungCap VARCHAR(100) NOT NULL UNIQUE,
+    LoaiDichVu VARCHAR(50) NOT NULL,
+    SoDienThoai VARCHAR(20) NOT NULL,
+    DiaChi VARCHAR(200),
+    TrangThai VARCHAR(30) NOT NULL,
+    GhiChu VARCHAR(200),
+    CHECK (TrangThai IN ('Đang hoạt động', 'Ngừng hoạt động'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO HopDong (TenPhong,CCCD,NgayBatDau,NgayKetThuc,TienDatCoc,GiaThue,TrangThai) VALUES
-(101,'079205014628','2026-01-01','2026-12-31',3500000,3500000,'Có hiệu lực'),
-(102,'079198023517','2025-10-15','2026-10-14',3800000,3800000,'Có hiệu lực'),
-(103,'079201036842','2026-03-01','2027-02-28',3200000,3200000,'Có hiệu lực'),
-(201,'079196008351','2025-06-01','2026-12-31',4500000,4500000,'Có hiệu lực'),
-(201,'079203017926','2025-06-01','2026-12-31',4500000,4500000,'Có hiệu lực'),
-(202,'079199025473','2026-02-01','2027-01-31',4200000,4200000,'Có hiệu lực');
+CREATE TABLE IF NOT EXISTS TaiSan (
+    MaTaiSan INT AUTO_INCREMENT PRIMARY KEY,
+    TenTaiSan VARCHAR(100) NOT NULL,
+    ViTri VARCHAR(100) NOT NULL,
+    SoLuong INT NOT NULL,
+    TinhTrang VARCHAR(30) NOT NULL,
+    GhiChu VARCHAR(200),
+    CHECK (SoLuong > 0),
+    CHECK (TinhTrang IN ('Tốt', 'Cần sửa', 'Hỏng', 'Ngừng sử dụng'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO HoaDon (KyGhi,TenPhong,TienPhong,TienDien,TienNuoc,TienDichVu,TrangThai) VALUES
-('2026-06-01',101,3500000,286000,85000,190000,'Đã thanh toán'),
-('2026-06-01',102,3800000,412000,120000,170000,'Chưa thanh toán'),
-('2026-06-01',103,3200000,198000,65000,0,'Đã thanh toán'),
-('2026-06-01',201,4500000,530000,160000,150000,'Chưa thanh toán'),
-('2026-06-01',202,4200000,354000,105000,0,'Đã thanh toán');
+CREATE TABLE IF NOT EXISTS NoiQuy (
+    MaNoiQuy INT AUTO_INCREMENT PRIMARY KEY,
+    TenNoiQuy VARCHAR(100) NOT NULL UNIQUE,
+    NoiDung VARCHAR(500) NOT NULL,
+    NgayBanHanh DATE NOT NULL,
+    TrangThai VARCHAR(30) NOT NULL,
+    CHECK (TrangThai IN ('Đang áp dụng', 'Ngừng áp dụng'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO SuCo (TenPhong,LoaiSuCo,NgayGhiNhan,TrangThai,MoTa) VALUES
-(102,'Nước','2026-06-04','Đã xử lý','Vòi lavabo rò nước, đã thay gioăng.'),
-(201,'Điện','2026-06-08','Chưa xử lý','Ổ cắm cạnh cửa sổ chập chờn.'),
-(101,'Khác','2026-06-10','Đã xử lý','Khóa cửa phòng bị kẹt, đã căn chỉnh.'),
-(202,'Nước','2026-06-12','Chưa xử lý','Áp lực nước vòi sen yếu.');
+CREATE TABLE IF NOT EXISTS ViPhamNoiQuy (
+    MaViPham INT AUTO_INCREMENT PRIMARY KEY,
+    CCCD VARCHAR(20) NOT NULL,
+    MaNoiQuy INT NOT NULL,
+    NgayViPham DATE NOT NULL,
+    MoTa VARCHAR(300) NOT NULL,
+    CONSTRAINT fk_vipham_nguoithue FOREIGN KEY (CCCD)
+        REFERENCES NguoiThue(CCCD) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_vipham_noiquy FOREIGN KEY (MaNoiQuy)
+        REFERENCES NoiQuy(MaNoiQuy) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO SuDungDichVu (TenPhong,MaDichVu,NgaySuDung,SoLuong,DonGiaApDung,DonViTinhApDung) VALUES
-(101,1,'2026-06-01',1,150000,'tháng'),(101,2,'2026-06-05',2,20000,'lượt'),
-(102,1,'2026-06-01',1,150000,'tháng'),(102,2,'2026-06-08',1,20000,'lượt'),
-(201,1,'2026-06-01',1,150000,'tháng');
+CREATE TABLE IF NOT EXISTS DonGiaDienNuoc (
+    MaDonGia INT AUTO_INCREMENT PRIMARY KEY,
+    KyGhi DATE NOT NULL UNIQUE,
+    DonGiaDien DECIMAL(18,0) NOT NULL,
+    DonGiaNuoc DECIMAL(18,0) NOT NULL,
+    CHECK (DAY(KyGhi) = 1),
+    CHECK (DonGiaDien >= 0 AND DonGiaNuoc >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ChiSoDienNuoc (
+    MaChiSo INT AUTO_INCREMENT PRIMARY KEY,
+    TenPhong INT NOT NULL,
+    KyGhi DATE NOT NULL,
+    ChiSoDienCu DECIMAL(10,2) NOT NULL,
+    ChiSoDienMoi DECIMAL(10,2) NOT NULL,
+    ChiSoNuocCu DECIMAL(10,2) NOT NULL,
+    ChiSoNuocMoi DECIMAL(10,2) NOT NULL,
+    GhiChu VARCHAR(200),
+    DonGiaDien DECIMAL(18,0) NOT NULL,
+    DonGiaNuoc DECIMAL(18,0) NOT NULL,
+    UNIQUE (TenPhong, KyGhi),
+    CONSTRAINT fk_chiso_phong FOREIGN KEY (TenPhong)
+        REFERENCES Phong(TenPhong) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_chiso_dongia FOREIGN KEY (KyGhi)
+        REFERENCES DonGiaDienNuoc(KyGhi) ON DELETE RESTRICT,
+    CHECK (DAY(KyGhi) = 1),
+    CHECK (ChiSoDienCu >= 0 AND ChiSoDienMoi >= ChiSoDienCu),
+    CHECK (ChiSoNuocCu >= 0 AND ChiSoNuocMoi >= ChiSoNuocCu),
+    CHECK (DonGiaDien >= 0 AND DonGiaNuoc >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

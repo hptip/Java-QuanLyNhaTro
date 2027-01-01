@@ -33,7 +33,7 @@ Các form con dựng component bằng `setBounds()` trên panel null layout. B�
 - `LoginForm` gọi `TaiKhoanDAO.dangNhap()`, sau thành công dispose login rồi tạo `QuanLyNhaTro`.
 - `QuanLyNhaTro` chứa các tab: Phòng, Người thuê, Hợp đồng, Hóa đơn, Sự cố.
 - Các form con gọi DAO; kết nối DB ở `src/app/db/DBConnect.java`, URL hiện là `jdbc:mysql://localhost:3306/quanlynhatro_demo...`.
-- Có `quanlynhatro.sql`, `cap_nhat_tai_khoan.sql`, `src/app/dao/TaiKhoanDAO.java`.
+- Toàn bộ cấu trúc cơ sở dữ liệu nằm trong `quanlynhatro.sql`. Luồng đăng nhập dùng `src/app/dao/TaiKhoanDAO.java`.
 - Build đã dùng: JDK `C:\Program Files\Java\jdk-25.0.5.0.3`; Ant `C:\Program Files\Apache NetBeans\extide\ant\bin\ant.bat`; lệnh `ant -f build.xml jar`.
 
 ## Ưu tiên và yêu cầu đã nêu
@@ -58,7 +58,7 @@ Working tree có nhiều thay đổi từ các lượt trước, gồm source, `
 - Mỗi lần dùng được ghi riêng theo phòng, dịch vụ, ngày và số lượng. Bản ghi chụp đơn giá và đơn vị tính tại thời điểm lưu.
 - Khi lưu hóa đơn, `TienDichVu` được tính bằng tổng `SoLuong * DonGiaApDung` trong phòng và kỳ hóa đơn. Trường này khóa nhập trên UI.
 - Tạo UI trong `DichVuForm` và `SuDungDichVuForm`, mỗi form có metadata `.form` riêng. Tab mới là `Dịch vụ` và `Sử dụng dịch vụ`.
-- `them_dichvu.sql` là script bổ sung an toàn cho database đã có dữ liệu; `quanlynhatro.sql` đã được cập nhật cho cài đặt sạch và vẫn có lệnh DROP các bảng nghiệp vụ.
+- Dùng `quanlynhatro.sql` để cài mới hoặc tạo bảng còn thiếu trên database hiện tại. Script giữ dữ liệu nghiệp vụ đã có.
 - `GIAI-THICH-CODE.md` có phần giải thích riêng cho model/DAO/UI/SQL dịch vụ.
 
 Metadata form chính đã được chỉnh: đặt tiêu đề North, tabs Center và bỏ layout metadata bị gán lên các form con custom. Chưa xác nhận trực tiếp bằng NetBeans Form Editor; cần mở Design để kiểm tra các form con và form chính sau khi nạp project.

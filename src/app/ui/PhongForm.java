@@ -178,7 +178,11 @@ public class PhongForm extends JPanel {
             phongDAO.xoa(danhSachPhong.get(viTriDong).getTenPhong());
             napBang();
         } catch (SQLException loi) {
-            baoLoi(new SQLException("Không thể xóa phòng đang có hợp đồng, hóa đơn hoặc sự cố liên kết."));
+            if (loi.getErrorCode() == 1451) {
+                baoLoi(new SQLException("Không thể xóa phòng vì đang có dữ liệu liên quan."));
+            } else {
+                baoLoi(loi);
+            }
         }
     }
 

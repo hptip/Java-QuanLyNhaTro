@@ -1,6 +1,7 @@
 package app.dao;
 
 import app.db.DBConnect;
+import app.model.ChiSoDienNuoc;
 import app.model.HoaDon;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HoaDonDAO {
+    private final ChiSoDienNuocDAO chiSoDienNuocDAO = new ChiSoDienNuocDAO();
 
     public BigDecimal tinhTienDichVu(int tenPhong, LocalDate kyGhi)
             throws SQLException {
@@ -67,6 +69,7 @@ public class HoaDonDAO {
     }
 
     public boolean them(HoaDon hoaDon) throws SQLException {
+        capNhatTienTuDong(hoaDon, null, 0);
         String sql = "INSERT INTO HoaDon VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBConnect.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -77,6 +80,7 @@ public class HoaDonDAO {
 
     public boolean sua(HoaDon hoaDon, LocalDate kyGhiBanDau, int soPhongBanDau)
             throws SQLException {
+        capNhatTienTuDong(hoaDon, kyGhiBanDau, soPhongBanDau);
         String sql = "UPDATE HoaDon SET KyGhi=?, TenPhong=?, TienPhong=?,"
                 + " TienDien=?, TienNuoc=?, TienDichVu=?, TrangThai=?"
                 + " WHERE KyGhi=? AND TenPhong=?";
@@ -86,6 +90,40 @@ public class HoaDonDAO {
             ps.setDate(8, java.sql.Date.valueOf(kyGhiBanDau));
             ps.setInt(9, soPhongBanDau);
             return ps.executeUpdate() > 0;
+        }
+    }
+
+    private void capNhatTienTuDong(HoaDon hoaDon, LocalDate kyGhiBanDau, int soPhongBanDau)
+            throws SQLException {
+        LocalDate kyGhi = hoaDon.getKyGhi();
+        int tenPhong = hoaDon.getTenPhong();
+        ChiSoDienNuoc chiSo = chiSoDienNuocDAO.layTheoKy(tenPhong, kyGhi);
+        if (chiSo != null) {
+            hoaDon.setTienDien(chiSo.getTienDien());
+            hoaDon.setTienNuoc(chiSo.getTienNuoc());
+        } else if (kyGhi.equals(kyGhiBanDau) && tenPhong == soPhongBanDau) {
+            // Hóa đơn cũ có thể được lập trước khi có bảng chỉ số.
+            giuTienDienNuocCu(hoaDon);
+        } else {
+            throw new SQLException("Chưa có chỉ số điện nước của phòng " + tenPhong
+                    + " trong kỳ " + kyGhi.getMonthValue() + "/" + kyGhi.getYear() + ".");
+        }
+        hoaDon.setTienDichVu(tinhTienDichVu(tenPhong, kyGhi));
+    }
+
+    private void giuTienDienNuocCu(HoaDon hoaDon) throws SQLException {
+        String sql = "SELECT TienDien, TienNuoc FROM HoaDon WHERE KyGhi=? AND TenPhong=?";
+        try (Connection conn = DBConnect.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDate(1, java.sql.Date.valueOf(hoaDon.getKyGhi()));
+            ps.setInt(2, hoaDon.getTenPhong());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("Không tìm thấy hóa đơn cần sửa.");
+                }
+                hoaDon.setTienDien(rs.getBigDecimal("TienDien"));
+                hoaDon.setTienNuoc(rs.getBigDecimal("TienNuoc"));
+            }
         }
     }
 

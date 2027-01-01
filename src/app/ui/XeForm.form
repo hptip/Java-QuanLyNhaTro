@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+  <Properties>
+    <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo"><EmptyBorder bottom="10" left="10" right="10" top="10"/></Border></Property>
+  </Properties>
+  <AuxValues>
+    <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="1"/>
+    <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true"/>
+    <AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1"/>
+    <AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="0"/>
+    <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/>
+    <AuxValue name="designerSize" type="java.awt.Dimension" value="-84,-19,0,5,115,114,0,18,106,97,118,97,46,97,119,116,46,68,105,109,101,110,115,105,111,110,65,-114,-39,-41,-84,95,68,20,2,0,2,73,0,6,104,101,105,103,104,116,73,0,5,119,105,100,116,104,120,112,0,0,2,12,0,0,3,74"/>
+  </AuxValues>
+  <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout">
+    <Property name="horizontalGap" type="int" value="8"/><Property name="verticalGap" type="int" value="8"/>
+  </Layout>
+  <SubComponents>
+    <Container class="javax.swing.JPanel" name="pnlThongTin">
+      <Properties>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo"><TitledBorder title="Xe"/></Border></Property>
+        <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[805, 189]"/></Property>
+      </Properties>
+      <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="North"/></Constraint></Constraints>
+      <Layout class="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout"><Property name="useNullLayout" type="boolean" value="true"/></Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="lblCCCD">
+          <Properties><Property name="text" type="java.lang.String" value="CCCD"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="15" y="25" width="154" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JComboBox" name="cboCCCD">
+          <AuxValues><AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/></AuxValues>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="170" y="25" width="224" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblTenNguoiThue">
+          <Properties><Property name="text" type="java.lang.String" value="Tên người thuê"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="405" y="25" width="154" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JTextField" name="txtTenNguoiThue">
+          <Properties><Property name="editable" type="boolean" value="false"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="560" y="25" width="224" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblBienSo">
+          <Properties><Property name="text" type="java.lang.String" value="Biển số"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="15" y="63" width="154" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JTextField" name="txtBienSo">
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="170" y="63" width="224" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblLoaiXe">
+          <Properties><Property name="text" type="java.lang.String" value="Loại xe"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="405" y="63" width="154" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JTextField" name="txtLoaiXe">
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="560" y="63" width="224" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblNgayDangKy">
+          <Properties><Property name="text" type="java.lang.String" value="Ngày đăng ký (dd/MM/yyyy)"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="15" y="101" width="154" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JTextField" name="txtNgayDangKy">
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="170" y="101" width="224" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblGhiChu">
+          <Properties><Property name="text" type="java.lang.String" value="Ghi chú"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="405" y="101" width="154" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JTextField" name="txtGhiChu">
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="560" y="101" width="224" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnThem">
+          <Properties><Property name="text" type="java.lang.String" value="Thêm"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="15" y="144" width="75" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnSua">
+          <Properties><Property name="text" type="java.lang.String" value="Sửa"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="97" y="144" width="75" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnXoa">
+          <Properties><Property name="text" type="java.lang.String" value="Xóa"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="179" y="144" width="75" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnLamMoi">
+          <Properties><Property name="text" type="java.lang.String" value="Làm mới"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="261" y="144" width="94" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblTimKiem">
+          <Properties><Property name="text" type="java.lang.String" value="Tìm kiếm:"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="405" y="144" width="70" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JTextField" name="txtTimKiem">
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="480" y="144" width="225" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnTim">
+          <Properties><Property name="text" type="java.lang.String" value="Tìm"/></Properties>
+          <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
+            <AbsoluteConstraints x="713" y="144" width="71" height="28"/>
+          </Constraint></Constraints>
+        </Component>
+      </SubComponents>
+    </Container>
+    <Container class="javax.swing.JScrollPane" name="scrXe">
+      <Constraints><Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout" value="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout$BorderConstraintsDescription"><BorderConstraints direction="Center"/></Constraint></Constraints>
+      <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
+      <SubComponents><Component class="javax.swing.JTable" name="tblXe"/></SubComponents>
+    </Container>
+  </SubComponents>
+</Form>

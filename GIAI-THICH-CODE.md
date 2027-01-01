@@ -14,7 +14,7 @@ Tài liệu này giải thích mã trong dự án `Java-QuanLyNhaTro` theo luồ
 | Dữ liệu trong Java | `app.model` | Biểu diễn một phòng, người thuê, hợp đồng, hóa đơn hoặc sự cố |
 | Truy cập dữ liệu | `app.dao` | Viết SQL, ánh xạ kết quả SQL thành model và ngược lại |
 | Kết nối | `app.db.DBConnect` | Tạo kết nối JDBC đến MySQL |
-| Cấu trúc/dữ liệu ban đầu | `quanlynhatro.sql` | Tạo database, bảng, ràng buộc, tài khoản và dữ liệu mẫu |
+| Cấu trúc/dữ liệu ban đầu | `quanlynhatro.sql` | Tạo database, các bảng, ràng buộc và tài khoản đăng nhập mẫu |
 | Giao diện NetBeans | các tệp `.form` | Lưu metadata cho GUI Builder; không phải Java chạy trực tiếp |
 | Cấu hình dự án | `build.xml`, `nbproject/project.properties` | Quy định build, JDK source level, thư viện, lớp chạy |
 
@@ -269,7 +269,7 @@ Tệp form gốc hiện lưu component con `PhongForm`... dưới tab. Runtime c
 
 ## 9. SQL và quan hệ dữ liệu
 
-`quanlynhatro.sql` tạo database `quanlynhatro_demo`, đặt charset UTF-8, tạo bảng và dữ liệu khởi đầu. `CREATE TABLE IF NOT EXISTS` tránh báo lỗi nếu bảng đã tồn tại; đoạn sau có `DROP TABLE` cho năm bảng nghiệp vụ, do đó script schema này có tính phá hủy dữ liệu cũ ở các bảng đó. Cần hiểu kỹ trước khi chạy trên database có dữ liệu cần giữ.
+`quanlynhatro.sql` tạo database `quanlynhatro_demo` với bộ ký tự `utf8mb4` và 16 bảng. `CREATE TABLE IF NOT EXISTS` bổ sung các bảng còn thiếu và giữ nguyên bảng đã tồn tại. Nhóm nhập dữ liệu nghiệp vụ sau khi cài.
 
 | Bảng | Khóa chính | Ý nghĩa |
 |---|---|---|
@@ -289,7 +289,7 @@ Tệp form gốc hiện lưu component con `PhongForm`... dưới tab. Runtime c
 - `INSERT ... VALUES`: tạo dữ liệu mẫu. Tài khoản mẫu là admin, mật khẩu ban đầu 123456, được lưu hash qua SHA2.
 - `ON DUPLICATE KEY UPDATE` trong phần tài khoản: nếu admin đã có thì cập nhật salt/hash/tên thay vì lỗi trùng khóa.
 
-`cap_nhat_tai_khoan.sql` chỉ tạo/cập nhật bảng tài khoản, dùng khi cần sửa riêng thông tin đăng nhập mà không chạy lại schema xóa/tạo bảng nghiệp vụ. `SHA2(CONCAT(salt,password),256)` phải khớp thuật toán ghép salt + mật khẩu rồi SHA-256 trong `TaiKhoanDAO`.
+`quanlynhatro.sql` chỉ tạo tài khoản đăng nhập mẫu khi chưa có tài khoản `admin`. `SHA2(CONCAT(salt,password),256)` phải khớp cách tạo dữ liệu đối chiếu trong `TaiKhoanDAO`.
 
 ## 10. Cấu hình build
 
@@ -372,6 +372,6 @@ Trong `HoaDonForm`, trường dịch vụ bị khóa nhập. Listener phòng/th�
 
 ### Cập nhật database an toàn
 
-`them_dichvu.sql` là script bổ sung cho database đã có dữ liệu: tạo hai bảng mới nếu chưa có, thêm dịch vụ mẫu Internet/máy giặt nếu chưa tồn tại. Script này không xóa bảng nghiệp vụ hiện tại. `quanlynhatro.sql` cũng có schema và dữ liệu mẫu mới cho cài đặt sạch; lưu ý script đó vẫn có các lệnh DROP bảng nghiệp vụ nên không chạy trên database đang cần giữ dữ liệu.
+`quanlynhatro.sql` chứa cả hai bảng dịch vụ và các bảng của những chức năng còn lại. Cùng một file có thể dùng để cài mới hoặc bổ sung bảng còn thiếu trên cấu trúc hiện tại.
 
 `SuDungDichVu` có khóa ngoại tới Phong và DichVu, nên DB không cho xóa phòng/dịch vụ đang được dùng. Nút Xóa dịch vụ xử lý trường hợp bị ràng buộc này bằng lời nhắc chuyển sang Ngừng phục vụ. Cột `DonGiaApDung` và `DonViTinhApDung` không phải giá hiện thời của danh mục; chúng là snapshot lịch sử.
