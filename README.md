@@ -4,7 +4,7 @@
 
 **Đề tài:** Hệ Thống Quản lý phòng trọ
 
-Ứng dụng desktop viết bằng Java Swing, dùng MySQL để quản lý việc cho thuê phòng trọ: phòng, người thuê, hợp đồng, hóa đơn, dịch vụ và sự cố.
+Ứng dụng desktop viết bằng Java Swing, dùng MySQL để quản lý việc cho thuê phòng trọ: phòng, người thuê, hợp đồng, hóa đơn, dịch vụ, sự cố, lịch xem trọ, xe, nội quy, vi phạm nội quy, tài sản chung, nhà cung cấp, đơn giá và chỉ số điện nước.
 
 ## Thành viên nhóm
 
@@ -22,11 +22,16 @@ Chủ nhà trọ hiện quản lý giấy tờ bằng sổ tay nên dễ sót c�
 
 - Lưu trữ thống nhất thông tin phòng và người thuê.
 - Theo dõi hợp đồng có thời hạn, tránh trùng phòng.
-- Lập hóa đơn hàng tháng, tự tính tiền dịch vụ.
+- Chốt điện, nước theo chỉ số và đơn giá từng tháng.
+- Lập hóa đơn hàng tháng, tự tính tiền điện, nước và dịch vụ.
 - Ghi nhận và theo dõi sự cố trong phòng.
+- Quản lý lịch xem trọ, xe của người thuê, nội quy và vi phạm.
+- Quản lý tài sản chung và nhà cung cấp dịch vụ, sửa chữa.
 - Bảo vệ dữ liệu bằng đăng nhập và ràng buộc cơ sở dữ liệu.
 
 ## Chức năng
+
+Màn hình chính `QuanLyNhaTro` có 15 tab. Mỗi tab chỉ được tạo khi người dùng mở lần đầu, và mỗi tab đều có Thêm, Sửa, Xóa, Tìm kiếm.
 
 ### 1. Đăng nhập
 - Tài khoản và mật khẩu được kiểm tra trong bảng `taikhoan`.
@@ -37,10 +42,12 @@ Chủ nhà trọ hiện quản lý giấy tờ bằng sổ tay nên dễ sót c�
 - Thêm, sửa, xóa phòng.
 - Theo dõi giá thuê, diện tích và trạng thái (`Đang sử dụng` / `Ngừng sử dụng`).
 - Tìm kiếm theo mã phòng.
+- Không xóa được phòng đang có dữ liệu liên quan (hợp đồng, hóa đơn, sự cố...).
 
 ### 3. Quản lý người thuê
 - Thêm, sửa, xóa thông tin người thuê: CCCD, họ tên, số điện thoại, giới tính, ngày sinh.
 - Tìm kiếm theo CCCD, tên hoặc số điện thoại.
+- Không xóa được người thuê đang có dữ liệu liên quan (hợp đồng, xe, vi phạm...).
 
 ### 4. Quản lý hợp đồng
 - Lập hợp đồng cho phòng và người thuê với ngày bắt đầu, ngày kết thúc, tiền đặt cọc và giá thuê.
@@ -50,7 +57,11 @@ Chủ nhà trọ hiện quản lý giấy tờ bằng sổ tay nên dễ sót c�
 
 ### 5. Quản lý hóa đơn
 - Lập hóa đơn theo tháng cho từng phòng, gồm tiền phòng, tiền điện, tiền nước, tiền dịch vụ.
-- Tiền dịch vụ được tính tự động từ dữ liệu sử dụng dịch vụ của phòng trong tháng.
+- Tiền điện và tiền nước tự lấy từ chỉ số điện nước của đúng phòng trong tháng.
+- Tiền dịch vụ tự cộng từ các lượt sử dụng dịch vụ của phòng trong tháng.
+- Ba ô tiền điện, tiền nước, tiền dịch vụ bị khóa nhập trên giao diện; người dùng chỉ chọn phòng, tháng, năm, tiền phòng và trạng thái.
+- Nếu tháng đó chưa có chỉ số điện nước của phòng, ứng dụng báo lỗi và chưa cho lưu hóa đơn mới.
+- Hóa đơn cũ đã lưu trước khi có bảng chỉ số vẫn sửa được nếu giữ nguyên phòng và kỳ; khi đó số điện, nước đã lưu được giữ nguyên.
 - Theo dõi trạng thái `Chưa thanh toán` / `Đã thanh toán`.
 
 ### 6. Quản lý dịch vụ
@@ -60,8 +71,51 @@ Chủ nhà trọ hiện quản lý giấy tờ bằng sổ tay nên dễ sót c�
 - Dịch vụ đã có lịch sử sử dụng sẽ không bị xóa; chỉ đổi sang `Ngừng phục vụ`.
 
 ### 7. Quản lý sự cố
-- Ghi nhận sự cố theo phòng: loại sự cố, ngày ghi nhận, mô tả, trạng thái xử lý.
+- Ghi nhận sự cố theo phòng: loại sự cố (`Điện`, `Nước`, `Khác`), ngày ghi nhận, mô tả, trạng thái xử lý (`Chưa xử lý` / `Đã xử lý`).
 - Tìm kiếm theo phòng, loại sự cố và trạng thái.
+
+### 8. Lịch xem trọ
+- Ghi lịch hẹn xem phòng: ngày hẹn, tên người hẹn, số điện thoại, mô tả yêu cầu.
+- Ngày nhập theo dạng `dd/MM/yyyy`; số điện thoại phải hợp lệ.
+- Tìm kiếm theo ngày, tên người hẹn, số điện thoại hoặc mô tả.
+- Đây là danh mục độc lập, không gắn với bảng phòng.
+
+### 9. Quản lý xe
+- Đăng ký xe cho người thuê: chọn người thuê theo CCCD, biển số, loại xe, ngày đăng ký, ghi chú.
+- Biển số được chuyển thành chữ in hoa và không được trùng.
+- Bảng hiển thị thêm tên người thuê. Tìm kiếm theo biển số, loại xe, CCCD hoặc tên người thuê.
+
+### 10. Quản lý nội quy
+- Danh mục nội quy: tên nội quy, nội dung, ngày ban hành, trạng thái (`Đang áp dụng` / `Ngừng áp dụng`).
+- Tên nội quy không được trùng.
+- Tìm kiếm theo tên, nội dung, ngày ban hành hoặc trạng thái.
+
+### 11. Quản lý vi phạm nội quy
+- Ghi nhận vi phạm: chọn người thuê, chọn nội quy bị vi phạm, ngày vi phạm, mô tả.
+- Bảng hiển thị thêm tên người thuê và tên nội quy. Tìm kiếm theo CCCD, tên người thuê, tên nội quy hoặc mô tả.
+- Nội quy đã có vi phạm sẽ không xóa được.
+
+### 12. Quản lý tài sản chung
+- Danh mục tài sản chung: tên tài sản, vị trí, số lượng, tình trạng (`Tốt`, `Cần sửa`, `Hỏng`, `Ngừng sử dụng`), ghi chú.
+- Tìm kiếm theo tên, vị trí, tình trạng hoặc ghi chú.
+
+### 13. Quản lý nhà cung cấp
+- Danh mục nhà cung cấp: tên nhà cung cấp, loại dịch vụ, số điện thoại (10 chữ số), địa chỉ, trạng thái (`Đang hoạt động` / `Ngừng hoạt động`), ghi chú.
+- Tên nhà cung cấp không được trùng.
+- Tìm kiếm theo tên, loại dịch vụ, số điện thoại hoặc trạng thái.
+
+### 14. Quản lý đơn giá điện nước
+- Khai báo đơn giá theo từng tháng: kỳ ghi (`MM/yyyy`), giá điện (đ/kWh), giá nước (đ/m³).
+- Mỗi kỳ ghi chỉ có một bản đơn giá.
+- Đơn giá đã có chỉ số sử dụng sẽ không xóa được.
+
+### 15. Quản lý chỉ số điện nước
+- Chốt chỉ số cho một phòng trong một tháng: chọn phòng, kỳ ghi, chỉ số điện cũ và mới (kWh), chỉ số nước cũ và mới (m³), ghi chú.
+- Chỉ số mới phải lớn hơn hoặc bằng chỉ số cũ.
+- Mỗi phòng chỉ có một bản ghi cho mỗi kỳ.
+- Khi lưu, ứng dụng tự lấy đơn giá điện nước của kỳ đó và lưu kèm bản ghi; nếu kỳ chưa có đơn giá thì báo lỗi.
+- Tiền điện = (chỉ số điện mới − cũ) × đơn giá điện; tiền nước = (chỉ số nước mới − cũ) × đơn giá nước, làm tròn đến đồng. Hai cột tiền được tính ngay trên bảng.
+- Tìm kiếm theo phòng, kỳ ghi hoặc ghi chú.
 
 ## Kiến trúc dự án
 
@@ -70,7 +124,7 @@ Dự án chia thành các tầng rõ ràng:
 | Tầng | Thư mục | Vai trò |
 | --- | --- | --- |
 | Giao diện | `src/app/ui` | Hiển thị form, nhận dữ liệu nhập, hiển thị bảng và thông báo |
-| Dữ liệu | `src/app/model` | Các lớp `Phong`, `NguoiThue`, `HopDong`, `HoaDon`, `DichVu`, `SuDungDichVu`, `SuCo` |
+| Dữ liệu | `src/app/model` | Các lớp `Phong`, `NguoiThue`, `HopDong`, `HoaDon`, `DichVu`, `SuDungDichVu`, `SuCo`, `LichXemTro`, `Xe`, `NoiQuy`, `ViPhamNoiQuy`, `TaiSan`, `NhaCungCap`, `DonGiaDienNuoc`, `ChiSoDienNuoc` |
 | Truy vấn | `src/app/dao` | Viết câu SQL bằng `PreparedStatement`, chuyển dữ liệu giữa bảng và model |
 | Kết nối | `src/app/db` | `DBConnect` mở kết nối JDBC đến MySQL |
 
@@ -81,6 +135,13 @@ Người dùng bấm nút → Form (ui) → Model → DAO → DBConnect → MySQ
 ```
 
 Sau khi lưu, form tải lại bảng để hiển thị dữ liệu mới.
+
+Luồng tính hóa đơn:
+
+```
+Chọn phòng + tháng → tìm ChiSoDienNuoc theo phòng và kỳ ghi → lấy tiền điện, tiền nước
+                   → tìm SuDungDichVu theo phòng và kỳ ghi → cộng tiền dịch vụ → lưu HoaDon
+```
 
 ## Cơ sở dữ liệu
 
@@ -96,8 +157,16 @@ Script `quanlynhatro.sql` tạo database `quanlynhatro_demo` với các bảng:
 | `DichVu` | `MaDichVu` | Danh mục dịch vụ |
 | `SuDungDichVu` | `MaSuDung` | Lịch sử sử dụng dịch vụ |
 | `SuCo` | `MaSuCo` | Sự cố của phòng |
+| `LichXemTro` | `MaLichHen` | Lịch hẹn xem phòng |
+| `Xe` | `MaXe` | Xe đăng ký theo người thuê |
+| `NhaCungCap` | `MaNhaCungCap` | Nhà cung cấp dịch vụ, sửa chữa |
+| `TaiSan` | `MaTaiSan` | Tài sản chung của nhà trọ |
+| `NoiQuy` | `MaNoiQuy` | Danh mục nội quy |
+| `ViPhamNoiQuy` | `MaViPham` | Vi phạm nội quy của người thuê |
+| `DonGiaDienNuoc` | `MaDonGia` | Đơn giá điện, nước theo tháng |
+| `ChiSoDienNuoc` | `MaChiSo` | Chỉ số điện, nước của phòng theo tháng |
 
-Chi tiết ràng buộc và dữ liệu mẫu nằm trong file SQL.
+Chi tiết ràng buộc nằm trong file SQL.
 
 ## Công nghệ sử dụng
 
@@ -120,11 +189,11 @@ Java-QuanLyNhaTro/
 ├── lib/                  Thư viện MySQL Connector/J
 ├── nbproject/            Cấu hình dự án NetBeans
 ├── build.xml             Script build Ant
-├── quanlynhatro.sql      Tạo database, bảng và dữ liệu mẫu (cài đặt mới)
-├── them_dichvu.sql       Bổ sung bảng dịch vụ cho database đã có dữ liệu
-├── cap_nhat_tai_khoan.sql Cập nhật tài khoản đăng nhập
+├── quanlynhatro.sql      Tạo database, bảng và tài khoản mẫu
 ├── GIAI-THICH-CODE.md    Giải thích chi tiết mã nguồn
-└── HANDOFF.md            Ghi chú kỹ thuật trong quá trình phát triển
+├── HANDOFF.md            Ghi chú kỹ thuật trong quá trình phát triển
+├── KE-HOACH-15-CRUD.md   Phân công và kế hoạch 15 màn hình CRUD
+└── QUY-TAC.md            Quy tắc làm việc của nhóm
 ```
 
 ## Hướng dẫn cài đặt và chạy
@@ -140,7 +209,7 @@ Java-QuanLyNhaTro/
    ```
    mysql -u root -p < quanlynhatro.sql
    ```
-   Lưu ý: script này xóa và tạo lại các bảng nghiệp vụ cũ trong database `quanlynhatro_demo`.
+   Script dùng `CREATE TABLE IF NOT EXISTS` nên chạy được nhiều lần: nó tạo database và các bảng còn thiếu, giữ nguyên dữ liệu đã có, và chỉ tạo tài khoản `admin` khi chưa có. Script không tạo dữ liệu nghiệp vụ mẫu.
 
 2. **Kiểm tra kết nối.** Mở `src/app/db/DBConnect.java`:
    ```java
@@ -165,6 +234,8 @@ Java-QuanLyNhaTro/
 5. **Đăng nhập.** Tài khoản mẫu:
    - Tên đăng nhập: `admin`
    - Mật khẩu: `123456`
+
+6. **Dùng thử luồng hóa đơn.** Nhập dữ liệu theo thứ tự: Phòng → Người thuê → Hợp đồng, sau đó Dịch vụ → Sử dụng dịch vụ, rồi Đơn giá điện nước theo tháng → Chỉ số điện nước cho phòng trong tháng đó. Cuối cùng mở tab Hóa đơn để lập hóa đơn.
 
 ## Ghi chú
 
